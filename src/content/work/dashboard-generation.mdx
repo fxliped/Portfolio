@@ -1,5 +1,5 @@
 ---
-title: "Dashboards from a sentence, in four minutes"
+title: "Dashboards from a sentence, in three minutes"
 tagline: "Strands Agent + MCP tooling that builds dashboards from a prompt"
 role: "Architect: agent tooling and generation pipeline"
 org: "Amazon Web Services"
@@ -11,11 +11,11 @@ figures:
   - diagram: "agent-graph"
     caption: "Generation is a graph, not a prompt chain, so failed validation has a defined place to go instead of a retry loop that burns tokens and gives up."
 metrics:
-  - value: "3 days → 4 min"
+  - value: "3 days → 15 min"
     label: "Median dashboard development time"
   - value: "15"
     label: "Features scoped with stakeholders"
-summary: "Reading dashboards was half the problem. I architected the agent tooling that turns a natural-language request into a context-specific dashboard. Three days of work, down to four minutes."
+summary: "Reading dashboards was half the problem. I architected the agent tooling that turns a natural-language request into a context-specific dashboard. Three days of work, down to three minutes."
 links: []
 images: []
 ---
@@ -82,7 +82,7 @@ It's a data problem, and you can't fix it from downstream with a better prompt.
 
 ## Outcome
 
-Three days down to a median of about four minutes. The more interesting effect was on demand:
+Three days down to a median of about three minutes. The more interesting effect was on demand:
 when a view costs minutes instead of days, people ask questions they wouldn't have bothered to
 ask.
 

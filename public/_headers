@@ -1,0 +1,17 @@
+# Response headers for Cloudflare Workers static assets.
+#
+# robots.txt asks crawlers not to FETCH the portrait. This is the second layer: for
+# anything that fetches it anyway, X-Robots-Tag tells it not to INDEX what it got.
+# `noimageindex` is the directive that keeps a picture out of image search results
+# specifically; `noindex` covers the file being treated as its own page.
+#
+# Belt and braces on purpose. A crawler that ignores robots.txt may still respect a
+# response header, because the header arrives with the bytes rather than having to
+# be looked up separately.
+
+/portrait-crop.jpg
+  X-Robots-Tag: noindex, noimageindex, noarchive, nosnippet
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

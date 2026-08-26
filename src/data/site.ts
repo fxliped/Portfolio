@@ -19,18 +19,17 @@ export const site = {
   /**
    * Hero photo: square, already cropped, web-sized.
    *
-   * Derived from portrait.jpeg, which is a 24-megapixel 2.6 MB camera file with an
-   * EXIF rotation flag. Baking the crop and the rotation into a separate file keeps
-   * the orientation out of the browser's hands and the payload at ~70 kB.
+   * Derived from portrait.jpeg, a 12-megapixel camera file whose EXIF orientation
+   * flag is 6 (rotate 90°). Baking the rotation and the crop into a separate file
+   * keeps the orientation out of the browser's hands and the payload under 80 kB.
+   *
+   * The whiteboard behind him is blurred in this file, deliberately: it has a legible
+   * architecture diagram on it. The blur is baked into the pixels rather than applied
+   * in CSS, because a CSS filter still ships the readable original.
+   *
    * Regenerate after replacing the photo:
    *
-   *   python3 -c "from PIL import Image, ImageOps; \
-   *     im=ImageOps.exif_transpose(Image.open('public/portrait.jpeg')).convert('RGB'); \
-   *     s=min(im.size)*0.79; \
-   *     x=max(0,min(im.width-s, 0.47*im.width-s/2)); \
-   *     y=max(0,min(im.height-s,0.555*im.height-s/2)); \
-   *     im.crop((int(x),int(y),int(x+s),int(y+s))).resize((900,900), Image.LANCZOS) \
-   *       .save('public/portrait-crop.jpg', quality=84, optimize=True)"
+   *   uv run --with pillow python scripts/portrait.py
    */
   portraitPath: "/portrait-crop.jpg",
 
@@ -133,13 +132,13 @@ export const experience: Role[] = [
     location: "Seattle, WA",
     current: true,
     bullets: [
-      "The org's operational knowledge lived in 3,000+ Tableau dashboards that no software could read. I built the pipeline that turned them into something an AI agent can answer from. 45% more of the org's data became reachable, and the accuracy gain traced to the data, not the prompt.",
-      "Then went the other direction: tooling on LangGraph and MCP that takes a sentence and gives back a dashboard. Three days of work, down to four minutes.",
+      "The org's operational knowledge lived in 3,000+ Tableau dashboards that no software could read. I built the pipeline that turned them into something an AI agent can answer from on our internal supply chain automation platform serving 5,000+ users. 45% more of the org's data became reachable, and the accuracy gain traced to the data, not the prompt.",
+      "Then went the other direction: tooling on LangGraph and MCP that takes a sentence and gives back a dashboard. Three days of work, down to three minutes.",
     ],
     stack: ["Python", "Airflow", "Tableau", "Redshift", "LangGraph", "MCP"],
   },
   {
-    company: "UCLA Trustworthy AI Labs",
+    company: "UCLA Trustworthy AI Lab",
     logo: "/logos/ucla.png",
     logoMono: false,
     team: "Agentic Data Science",
@@ -173,7 +172,15 @@ export const experience: Role[] = [
       "Planners at government sites were coordinating builds around power numbers padded by buffers on top of buffers. An XGBoost and Random Forest ensemble, forecasting from historical draw and peak events, cut that error from a 6.3% baseline to 1.9%: tight enough to recalculate the planned values and fit more racks into the same footprint, with 99.9999% uptime held.",
       "Built the ELT pipelines for 500M+ daily telemetry events through dbt and Redshift, then one planning dashboard in place of the seven sources my team was reading by hand, and automated S3 Glacier demand tracking off a manual spreadsheet. Weekly reporting went from six hours to thirty minutes.",
     ],
-    stack: ["Python", "XGBoost", "dbt", "Redshift", "Tableau", "scikit-learn", "SQL"],
+    stack: [
+      "Python",
+      "XGBoost",
+      "dbt",
+      "Redshift",
+      "Tableau",
+      "scikit-learn",
+      "SQL",
+    ],
   },
   {
     company: "Acer",
@@ -284,7 +291,7 @@ export const lab: LabProject[] = [
   {
     title: "Autonomous Reasoning Agent",
     blurb:
-      "Multi-agent system programmed to perceive, reason, act, and observe in social games to maximize victories. Implemented ideas such as social-chain-of-thought and self-correction from parametric and latent memory. Designed tools for the agent to call and a self-evolution system through RL.",
+      "Developed a multi-agent system programmed to perceive, reason, act, and observe. Implemented ideas such as social-chain-of-thought and self-correction, and developed a self-evolution system through RL. Deployed in online tournament to play social and conversational games, receiving a top 3 finish.",
     lane: "Data Science · Applied AI",
     tags: ["Python", "ReAct", "Claude", "MCP", "Agent Harness"],
     repo: "https://github.com/fxliped/Autonomous-Reasoning-Agent",

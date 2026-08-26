@@ -11,3 +11,8 @@ CONTENT.md
 .env.production
 .vercel
 .wrangler
+
+# Source photos. Only the cropped derivative in public/ is published: public/ is
+# served verbatim, so a full-resolution original there is a public URL, and in a
+# public repo it is browsable on GitHub too.
+photos/

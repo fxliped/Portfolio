@@ -1,0 +1,62 @@
+# The site should be found. The photograph of me should not.
+#
+# Three layers work together, and none of them is a lock:
+#   1. this file, which asks crawlers not to fetch the image at all
+#   2. public/_headers, which sends X-Robots-Tag: noindex, noimageindex on it
+#   3. no name in the file name and no name in the alt text, so there is nothing
+#      tying the picture to a person even if it is fetched
+#
+# What this CANNOT do: robots.txt is a request, not an enforcement mechanism.
+# Well-behaved crawlers honour it. Anything else ignores it, and anyone looking at
+# the page can save the picture. Treat this as "won't turn up in an image search",
+# not as "cannot be obtained".
+
+User-agent: *
+Allow: /
+Disallow: /portrait-crop.jpg
+
+# Model trainers and AI answer engines, named explicitly. The wildcard rule above
+# already covers them, but several of these publish their own agent name precisely
+# so it can be listed, and some honour a named rule while ignoring the wildcard.
+User-agent: GPTBot
+Disallow: /portrait-crop.jpg
+
+User-agent: OAI-SearchBot
+Disallow: /portrait-crop.jpg
+
+User-agent: ChatGPT-User
+Disallow: /portrait-crop.jpg
+
+User-agent: ClaudeBot
+Disallow: /portrait-crop.jpg
+
+User-agent: Claude-Web
+Disallow: /portrait-crop.jpg
+
+User-agent: anthropic-ai
+Disallow: /portrait-crop.jpg
+
+User-agent: Google-Extended
+Disallow: /portrait-crop.jpg
+
+User-agent: PerplexityBot
+Disallow: /portrait-crop.jpg
+
+User-agent: Applebot-Extended
+Disallow: /portrait-crop.jpg
+
+User-agent: CCBot
+Disallow: /portrait-crop.jpg
+
+User-agent: Bytespider
+Disallow: /portrait-crop.jpg
+
+User-agent: meta-externalagent
+Disallow: /portrait-crop.jpg
+
+# Google's dedicated image crawler, blocked from the whole site: the only
+# photograph here is the portrait, and the logos are other companies' marks.
+User-agent: Googlebot-Image
+Disallow: /
+
+Sitemap: https://felipe-duenas.duenasfd.workers.dev/sitemap-index.xml
