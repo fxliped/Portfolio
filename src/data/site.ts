@@ -132,7 +132,7 @@ export const experience: Role[] = [
     location: "Seattle, WA",
     current: true,
     bullets: [
-      "The org's operational knowledge lived in 3,000+ Tableau dashboards that no software could read. I built the pipeline that turned them into something an AI agent can answer from on our internal supply chain automation platform serving 5,000+ users. 45% more of the org's data became reachable, and the accuracy gain traced to the data, not the prompt.",
+      "The org's operational knowledge lived in 3,000+ Tableau dashboards that no software could read. I built the pipeline that turned them into something an AI agent can answer from on our internal supply chain automation platform serving 5,000+ users. 85% more of the org's data became reachable, and the accuracy gain traced to the data, not the prompt.",
       "Then went the other direction: tooling on LangGraph and MCP that takes a sentence and gives back a dashboard. Four days of work, down to three minutes.",
     ],
     stack: ["Python", "Airflow", "Tableau", "Redshift", "LangGraph", "MCP"],
@@ -143,7 +143,7 @@ export const experience: Role[] = [
     logoMono: false,
     team: "Agentic Data Science",
     years: "2026",
-    title: "Backend & AI Engineer Intern",
+    title: "Backend & Data Engineer Intern",
     period: "Jan 2026 — May 2026",
     location: "Los Angeles, CA",
     current: false,
