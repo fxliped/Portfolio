@@ -78,7 +78,7 @@ export const stats: Stat[] = [
     hint: "for an internal agentic-AI platform",
   },
   {
-    display: "3d → 4min",
+    display: "4d → 3min",
     label: "Dashboard build time",
     hint: "generated from a prompt",
   },
@@ -133,7 +133,7 @@ export const experience: Role[] = [
     current: true,
     bullets: [
       "The org's operational knowledge lived in 3,000+ Tableau dashboards that no software could read. I built the pipeline that turned them into something an AI agent can answer from on our internal supply chain automation platform serving 5,000+ users. 45% more of the org's data became reachable, and the accuracy gain traced to the data, not the prompt.",
-      "Then went the other direction: tooling on LangGraph and MCP that takes a sentence and gives back a dashboard. Three days of work, down to three minutes.",
+      "Then went the other direction: tooling on LangGraph and MCP that takes a sentence and gives back a dashboard. Four days of work, down to three minutes.",
     ],
     stack: ["Python", "Airflow", "Tableau", "Redshift", "LangGraph", "MCP"],
   },
@@ -192,8 +192,8 @@ export const experience: Role[] = [
     location: "San Jose, CA",
     current: false,
     bullets: [
-      "Twenty years of records scattered across Oracle, SharePoint, and spreadsheets, pulled into one model that cut cross-team query time by 35%.",
-      "Automated 3 manual monthly reporting processes into Tableau dashboards for General Counsel, reducing average report prep time from 2 hours to 20 minutes",
+      "30+ years of records were scattered across siloed systems, so I created a single data model in PostgreSQL that helped increase data accessibility by 125% for Acer's legal team.",
+      "I helped cut report preparation time for General Counsel by creating automated Tableau dashboards, and I elevated licensing discrepencies through analyzing trends from merger and financial docs.",
     ],
     stack: ["SQL", "Tableau", "Oracle DB", "Excel", "Microsoft Office"],
   },
