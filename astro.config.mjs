@@ -4,11 +4,13 @@ import sitemap from "@astrojs/sitemap";
 import tailwindcss from "@tailwindcss/vite";
 
 // Drives sitemap + canonical + OG URLs, so it must match the deployed origin
-// exactly — a stale value here is why a shared link shows a blank preview card.
-// Cloudflare's newer Workers deploys hand out <project>.<account>.workers.dev
-// rather than the older <project>.pages.dev. Swap in a custom domain later;
-// nothing else needs to change.
-const SITE = "https://felipe-duenas.duenasfd.workers.dev";
+// exactly. A stale value here is why a shared link shows a blank preview card.
+//
+// The workers.dev hostname still resolves and still serves the site, but it is not
+// the canonical origin any more. Leaving it here would point every canonical tag,
+// sitemap entry and OG url at the wrong host, which splits search ranking between
+// two addresses for the same page.
+const SITE = "https://felipeduenas.dev";
 
 export default defineConfig({
   site: SITE,

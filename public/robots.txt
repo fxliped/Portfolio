@@ -59,4 +59,4 @@ Disallow: /portrait-crop.jpg
 User-agent: Googlebot-Image
 Disallow: /
 
-Sitemap: https://felipe-duenas.duenasfd.workers.dev/sitemap-index.xml
+Sitemap: https://felipeduenas.dev/sitemap-index.xml

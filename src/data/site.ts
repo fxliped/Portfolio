@@ -72,7 +72,7 @@ export const stats: Stat[] = [
     hint: "into an AI-ready knowledge base",
   },
   {
-    value: 45,
+    value: 85,
     suffix: "%",
     label: "More queryable data",
     hint: "for an internal agentic-AI platform",

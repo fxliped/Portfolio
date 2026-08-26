@@ -1,10 +1,10 @@
 {
   // Cloudflare deploy config.
   //
-  // The build was failing because this file didn't exist. The project was created
-  // as a Worker (hence the *.workers.dev hostname), so its deploy step runs
-  // wrangler — and wrangler with no config has no idea what to upload, so it exits
-  // non-zero after the Astro build has already succeeded.
+  // The build was failing before this file existed. The project was created as a
+  // Worker (hence the *.workers.dev hostname), so its deploy step runs wrangler,
+  // and wrangler with no config has no idea what to upload, so it exits non-zero
+  // after the Astro build has already succeeded.
   //
   // There is no Worker script here, only static files: an assets-only Worker is a
   // supported shape, and `directory` is the whole configuration it needs.
@@ -16,5 +16,21 @@
     "directory": "./dist",
     // Serve the built 404 page instead of Cloudflare's default.
     "not_found_handling": "404-page"
-  }
+  },
+
+  // Custom domains. `custom_domain: true` makes wrangler create the DNS record and
+  // issue the certificate itself, which is why the apex has no A record here: the
+  // domain is already on Cloudflare nameservers, so this is the only wiring needed.
+  //
+  // Both names are listed because a bare registration answers on neither until
+  // something claims it. www redirects are NOT automatic; attaching www as its own
+  // custom domain is the simplest way to stop it dead-ending.
+  //
+  // .dev is on the HSTS preload list, so browsers force HTTPS. That is fine, but it
+  // means a certificate has to be live before the domain works at all rather than
+  // falling back to plain HTTP. Expect a minute or two after the first deploy.
+  "routes": [
+    { "pattern": "felipeduenas.dev", "custom_domain": true },
+    { "pattern": "www.felipeduenas.dev", "custom_domain": true }
+  ]
 }
