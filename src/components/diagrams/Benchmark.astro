@@ -1,23 +1,23 @@
 ---
 /**
- * BIRD task completion: this agent against GPT-4o on the same tasks.
+ * BIRD execution accuracy: this agent against GPT-4o on the same tasks.
  * Percent maps linearly to x, 0% at 180 and 100% at 660 — 4.8px per point.
  */
 const SCALE = (pct: number) => 180 + pct * 4.8;
 const ROWS = [
-  { label: "This agent", pct: 71, accent: true },
-  { label: "GPT-4o", pct: 63, accent: false },
+  { label: "This agent", pct: 65, accent: true },
+  { label: "GPT-4o", pct: 57, accent: false },
 ];
 const TICKS = [0, 25, 50, 75, 100];
 ---
 
 <svg class="dgm" viewBox="0 0 720 178" role="img" aria-labelledby="dgm-bench-title">
   <title id="dgm-bench-title">
-    A bar chart of task completion on the BIRD benchmark. This agent completes 71 percent of
-    tasks; GPT-4o completes 63 percent on the same tasks, a gap of eight percentage points.
+    A bar chart of execution accuracy on the BIRD benchmark. This agent scores 65 percent;
+    GPT-4o scores 57 percent on the same tasks, a gap of eight percentage points.
   </title>
 
-  <text class="dgm-label" x="8" y="16">task completion · bird benchmark</text>
+  <text class="dgm-label" x="8" y="16">execution accuracy · bird benchmark</text>
 
   <!-- Gridlines -->
   <g class="dgm-line" style="stroke-dasharray:2 4">
@@ -65,8 +65,8 @@ const TICKS = [0, 25, 50, 75, 100];
 
   {/* Gap annotation sits entirely above the bars. Bracketing it from bar end to
       bar end would draw a vertical straight through the filled top bar. */}
-  <path class="dgm-line-accent" d={`M${SCALE(63)} 42 V32 H${SCALE(71)} V42`}></path>
-  <text class="dgm-sub" x={SCALE(67)} y="26" text-anchor="middle" style="fill:var(--color-accent)">
+  <path class="dgm-line-accent" d={`M${SCALE(57)} 42 V32 H${SCALE(65)} V42`}></path>
+  <text class="dgm-sub" x={SCALE(61)} y="26" text-anchor="middle" style="fill:var(--color-accent)">
     +8 pts
   </text>
 

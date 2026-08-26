@@ -1,7 +1,7 @@
 ---
 title: "An agent that does the data science, not just the SQL"
-tagline: "71% on BIRD, eight points above GPT-4o"
-role: "Backend & AI engineer: architecture and evaluation"
+tagline: "65% execution accuracy on BIRD, 8 points above GPT-4o"
+role: "Backend & Data engineer: ingestion, the data model, and the tool-calling layer"
 org: "UCLA Trustworthy AI Lab"
 period: "Jan 2026 — May 2026"
 order: 3
@@ -9,30 +9,32 @@ featured: true
 stack:
   [
     "Python",
+    "PostgreSQL",
+    "Supabase",
     "AWS Lambda",
     "API Gateway",
     "AWS CDK",
     "Docker",
-    "PostgreSQL",
+    "pandas",
     "Amazon S3",
   ]
 figures:
   - diagram: "benchmark"
-    caption: "Task completion on BIRD against GPT-4o on the same tasks and schemas."
-  - diagram: "eval-matrix"
-    caption: "The harness's coverage. Scoring end-to-end pass/fail tells you the agent was wrong; scoring across this grid tells you which tool, schema shape, or question class lost, which is what the three architectural fixes came from."
+    caption: "Execution accuracy on BIRD against GPT-4o on the same tasks and schemas. Execution accuracy is BIRD's own measure: the generated code has to run and return the right rows, not merely look correct."
+  - diagram: "ingest"
+    caption: "The ingestion path. A user brings a file, not a schema. The pipeline samples it, infers the column types, and registers a table the agent's tools can query, so nothing downstream depends on the user preparing their data first."
   - diagram: "event-sourcing"
-    caption: "State as a fold over an append-only log: concurrent steps can't clobber each other, and a failure leaves a record rather than a corrupted document."
+    caption: "State as a fold over an append-only log: concurrent steps can't clobber each other, and a failure leaves a record rather than a corrupted document. That record is also the dataset I later mined to find where the agent was spending its context window."
 metrics:
-  - value: "71%"
-    label: "Task completion on the BIRD benchmark"
-  - value: "+8 pts"
-    label: "Above GPT-4o on the same benchmark"
-  - value: "400+"
-    label: "Test sessions with zero state loss"
-  - value: "34"
-    label: "Table schemas in the eval harness"
-summary: "At UCLA Trustworthy AI Lab I built an agent that plans and executes multi-step analyses from a plain-language prompt. It completed 71% of BIRD benchmark tasks, eight points above GPT-4o."
+  - value: "65%"
+    label: "Execution accuracy on the BIRD benchmark"
+  - value: "18% → 5%"
+    label: "Agent failure rate, after re-architecting context"
+  - value: "80"
+    label: "Distinct user schemas served, no preprocessing"
+  - value: "100+"
+    label: "Concurrent sessions, scaling from zero"
+summary: "At UCLA Trustworthy AI Lab I built the tool-calling layer, the ingestion pipeline, and the data model behind an agent that plans and runs a whole analysis from a plain-language prompt. It beat GPT-4o on BIRD, and the leverage was upstream of the model."
 links:
   - label: "BIRD benchmark"
     href: "https://bird-bench.github.io/"
@@ -45,10 +47,18 @@ Most "talk to your data" systems are text-to-SQL: one prompt in, one query out. 
 isn't shaped like that. It's _plan, query, look at what came back, revise, query again_, and
 the interesting failures happen between the steps, not inside them.
 
+Two things have to be true before any of that reasoning matters. The agent needs tools it can
+compose, and it needs the user's data in a shape it can actually query. My work was mostly the
+second one, and that's the half that usually gets skipped.
+
 [BIRD](https://bird-bench.github.io/) is a good measuring stick because its questions require
 reasoning over messy, realistic schemas rather than clean toy tables.
 
 ## The problem
+
+**Nobody is going to clean their data first.** A researcher exports a CSV from somewhere and
+expects to ask questions about it. No declared schema, no types, no promise about size. A
+platform that asks them to preprocess has already lost the user it was built for.
 
 **Planning.** Decompose a vague request into ordered steps, pick the right tool for each, and
 recognize when a result means the plan was wrong.
@@ -60,38 +70,61 @@ leaving a plausible partial answer.
 
 ## What I built
 
-**A serverless backend sized for concurrent inference.** Dockerized Lambda behind API Gateway,
-provisioned with CDK. Containerized because the dependency surface for analysis tooling is
-far too large to zip; CDK because the infrastructure had to be reproducible for anyone
-rerunning the experiments.
+**The tool-calling layer**, the surface the agent plans against. A prompt and a file go in;
+runnable Python, charts, and exportable tables come out. Most of the work was granularity: how
+much a single tool should do, and how much of its result should travel back to the planner
+rather than stay in storage. **65% execution accuracy on BIRD, 8 points above the GPT-4o
+baseline** (Fig. 1).
 
-**An event-sourced persistence layer.** Every step appends an immutable event to PostgreSQL,
-with larger artifacts in S3; current state is a fold over the log. That solved distributed
-state outright: concurrent steps can't clobber each other, a failed step leaves a record
-rather than corruption, and any session replays exactly. **400+ sessions, zero data loss.**
+**An ingestion pipeline that infers rather than asks** (Fig. 2). Uploads go straight to S3
+through presigned URLs, so a 300 MB Parquet never passes through the application server at
+all. The pipeline then samples the file, infers the schema and each column's type, and
+registers a typed table the tools can query. It has served **80 distinct user schemas with no
+manual preprocessing**, which is the difference between a demo and something someone opens a
+second time.
 
-**A data-centric evaluation harness**, which is what actually produced the result (Fig. 2).
-Instead of end-to-end pass/fail, it spans **34 schemas, 120+ question types, and 20+
-tool-calling functions**, so a failure attributes to a specific tool, schema shape, or
-question class. That attribution drove **three architectural changes worth 11% accuracy**,
-findable only because the harness said where the losses were.
+**An event-sourced data model in PostgreSQL** (Fig. 3), on Supabase, with larger artifacts in
+S3. Every step appends an immutable event: the conversation turn, the model's response, each
+tool call, and the failure if there was one. Current state is a fold over that log. That
+solved distributed state outright. Concurrent steps can't clobber each other, a failed step
+leaves a record rather than corruption, and any session replays exactly.
+
+**Then I queried it.** The log was built for durability, but it doubled as instrumentation,
+and that turned out to be the more valuable half. Grouping failures by tool path showed a
+small set of paths spending most of the context window before the agent ever reached an
+answer. That pointed at context management rather than prompt wording, and redesigning it
+**cut the failure rate from 18% to 5%**.
+
+**A serverless backend sized for concurrent inference.** Container-image Lambda behind API
+Gateway, provisioned with CDK. Container images because the analysis stack, pandas and
+everything underneath it, runs far past Lambda's 250 MB zipped package limit. CDK because the
+infrastructure had to be reproducible for anyone rerunning the experiments. It scales from
+zero to **100+ concurrent sessions with no idle compute cost**, which is the right shape for a
+research platform that sits unused between sessions.
+
+**A data-centric evaluation harness.** Rather than end-to-end pass/fail, it scores across all
+**80 table schemas, 120+ question types, and 20+ tool-calling functions**, so a failure
+attributes to a specific tool, schema shape, or question class instead of to the agent as a
+whole.
 
 ## The hard part
 
 **Resisting the urge to fix the prompt.** Every failure looks like a prompting problem until
-you have per-tool attribution. Once the harness could say "this question class fails on this
-tool," the fixes turned out to be architectural, not verbal: tool granularity, and the shape of
-what got returned to the planner.
+something can attribute it. Once the harness and the event log together could say "this
+question class fails on this tool, and here is how much context it burned getting there," the
+fixes stopped being verbal and became structural: tool granularity, and the shape of what came
+back to the planner.
 
 ## Outcome
 
-**71% on BIRD, eight points above GPT-4o** on the same tasks (Fig. 1). Beating a frontier
-model wasn't a modeling win: the leverage was evaluation and architecture. Knowing precisely
-where the agent lost, and having state guarantees strong enough for multi-step plans to run
-without silently degrading.
+**65% execution accuracy on BIRD, 8 points above GPT-4o** on the same tasks (Fig. 1), with
+the **failure rate down from 18% to 5%**. Beating a frontier model here wasn't a modeling win.
+The leverage sat upstream of the model: getting arbitrary user data into a queryable shape
+without asking the user for help, and instrumenting the system well enough to know exactly
+where it lost.
 
 ## What I'd do differently
 
-Build the harness first. I built it third, and every improvement before it was guesswork I
-couldn't measure. On an agent project the harness isn't test infrastructure. It's the
-instrument you're doing the work with.
+Build the instrumentation first. I built the event log for durability and the harness third,
+so every improvement before them was guesswork I couldn't measure. On an agent project the log
+and the harness aren't test infrastructure. They're the instrument you're doing the work with.

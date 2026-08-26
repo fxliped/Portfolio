@@ -21,7 +21,9 @@ const work = defineCollection({
       .default([]),
     /** One or two sentences, shown on the index card. */
     summary: z.string(),
-    links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),
+    links: z
+      .array(z.object({ label: z.string(), href: z.string() }))
+      .default([]),
 
     /**
      * Figures, numbered in order on the page. Keys map to the DIAGRAMS table in
@@ -36,7 +38,7 @@ const work = defineCollection({
             "event-sourcing",
             "forecast",
             "benchmark",
-            "eval-matrix",
+            "ingest",
           ]),
           caption: z.string(),
         }),

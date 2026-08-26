@@ -4,7 +4,7 @@ import AgentGraph from "./diagrams/AgentGraph.astro";
 import EventSourcing from "./diagrams/EventSourcing.astro";
 import Forecast from "./diagrams/Forecast.astro";
 import Benchmark from "./diagrams/Benchmark.astro";
-import EvalMatrix from "./diagrams/EvalMatrix.astro";
+import Ingest from "./diagrams/Ingest.astro";
 
 interface Props {
   /** Key from the case-study frontmatter. Unknown keys render nothing. */
@@ -25,7 +25,7 @@ const DIAGRAMS = {
   "event-sourcing": EventSourcing,
   forecast: Forecast,
   benchmark: Benchmark,
-  "eval-matrix": EvalMatrix,
+  ingest: Ingest,
 } as const;
 
 const Chosen = DIAGRAMS[name as keyof typeof DIAGRAMS];

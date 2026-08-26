@@ -148,16 +148,19 @@ export const experience: Role[] = [
     location: "Los Angeles, CA",
     current: false,
     bullets: [
-      "Built an agent that plans and runs a whole analysis from a plain-language question. It completed 71% of BIRD benchmark tasks, eight points above GPT-4o.",
-      "The interesting part was the harness that told us why it failed: 34 schemas, 120+ question types, and three architectural fixes worth +11% that we'd never have found from a pass/fail score.",
+      "Built the tool-calling layer for the Lab's agentic data science platform, which turns a plain-language ask and a raw file into runnable Python, charts, and an exportable table. Achieved a 65% execution accuracy on BIRD, 8 points above GPT-4o.",
+      "The agent worked due to the data architecture upstream, with an ingestion pipeline that infers schema and column types from any CSV, JSON, or Parquet, and a Postgres event log recording every response and failure. Querying that log and acting on the findings is what cut the failure rate from 18% to 5%.",
     ],
     stack: [
       "Python",
+      "PostgreSQL",
+      "Supabase",
       "AWS Lambda",
       "API Gateway",
-      "CDK",
+      "AWS CDK",
       "Docker",
-      "PostgreSQL",
+      "pandas",
+      "Amazon S3",
     ],
   },
   {
@@ -293,7 +296,7 @@ export const lab: LabProject[] = [
     blurb:
       "Developed a multi-agent system programmed to perceive, reason, act, and observe. Implemented ideas such as social-chain-of-thought and self-correction, and developed a self-evolution system through RL. Deployed in online tournament to play social and conversational games, receiving a top 3 finish.",
     lane: "Data Science · Applied AI",
-    tags: ["Python", "ReAct", "Claude", "MCP", "Agent Harness"],
+    tags: ["Python", "Bash", "Claude", "MCP", "Agent Harness"],
     repo: "https://github.com/fxliped/Autonomous-Reasoning-Agent",
     accent: "accent-orange",
     figure: "agent-game",
@@ -303,7 +306,7 @@ export const lab: LabProject[] = [
     blurb:
       "A financial research application to serve real-time stock information, news, and forecasted insights derived from an LSTM neural network I implemented. Architected a Generative AI assistant supported by a RAG system for SEC filings and news articles, FinBERT for sentiment analysis, and FastAPI behind a React front end.",
     lane: "Applied AI · full stack",
-    tags: ["FastAPI", "React", "LangChain", "ChromaDB", "PyTorch"],
+    tags: ["Python", "FastAPI", "React", "LangChain", "ChromaDB", "PyTorch"],
     repo: "https://github.com/fxliped/GenAI-Finance-Engine",
     accent: "accent-purple",
     figure: "market-lstm",
