@@ -34,10 +34,10 @@ export const site = {
   portraitPath: "/portrait-crop.jpg",
 
   currently:
-    "At AWS that means the data infrastructure and pipeline logic for a supply chain automation platform, along with the agentic work so the platform's agent doesn't just sound better, it drives results.",
+    "At AWS I build the pipelines behind a capacity-planning platform for data centers, and the AI assistant that answers questions from them.",
 
   intro: [
-    "I'm a software engineer who specializes in data. At AWS that means the data infrastructure and pipeline logic for a supply chain automation platform, along with the agentic work so the platform's agent doesn't just sound better, it drives results.",
+    "I'm a software engineer who works on data. At AWS I build the pipelines behind a capacity-planning platform for data centers, and the AI assistant that answers questions from them. Most of my work is the part underneath: getting messy data into a shape software can actually use, which turns out to be what makes the AI on top of it correct rather than merely fluent.",
   ],
 
   links: [
@@ -133,7 +133,7 @@ export const experience: Role[] = [
     current: true,
     bullets: [
       "The org's operational knowledge lived in 3,000+ Tableau dashboards that no software could read. I built the pipeline that turned them into something an AI agent can answer from for our internal supply chain automation platform (serving 5,000+ users). 85% more of the org's data became reachable, and the accuracy gain traced to the data, not the prompt.",
-      "Then the other direction: tooling that rebuilds a dashboard view from live SQL and hands back a link, instead of the model hand-typing HTML and inventing the cell values. 10k output tokens down to a few hundred, four days of work down to three minutes.",
+      "Then the other direction: tooling that builds a dashboard from a prompt, so a planner gets one in three minutes as a self-serve request instead of waiting four days on a BI engineer's build cycle. The page is constructed in code rather than typed by the model, which took output cost from 10k tokens to a few hundred and means every cell traces to a real row.",
     ],
     stack: [
       "Python",

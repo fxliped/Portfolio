@@ -24,7 +24,7 @@ const work = (await getCollection("work", ({ data }) => data.featured)).sort(
     <SectionHeading
       eyebrow="Work"
       title="What I've built"
-      lede="A few projects, each with the full story behind it: what broke, what I built, what I'd change."
+      lede="Each card is the plain version. Open one for the full engineering account, including what broke and what I'd do differently."
       accent="accent-blue"
     />
 
@@ -41,7 +41,7 @@ const work = (await getCollection("work", ({ data }) => data.featured)).sort(
             index={i + 1}
             href={`/work/${entry.id}`}
             title={entry.data.title}
-            tagline={entry.data.tagline}
+            plain={entry.data.plain}
             org={entry.data.org}
             period={entry.data.period}
             diagram={entry.data.figures[0]?.diagram}

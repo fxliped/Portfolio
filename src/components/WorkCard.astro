@@ -7,7 +7,8 @@ interface Props {
   index: number;
   href: string;
   title: string;
-  tagline: string;
+  /** Plain-language one-liner. See `plain` in content.config.ts. */
+  plain: string;
   /** Where it was built. Reviewers read this before the title. */
   org: string;
   period: string;
@@ -21,7 +22,7 @@ const {
   index,
   href,
   title,
-  tagline,
+  plain,
   org,
   period,
   diagram,
@@ -33,9 +34,10 @@ const {
 /* Two figures, not four. In a half-width panel four columns crush the labels,
    and the full set is on the case study anyway. */
 const shown = metrics.slice(0, 2);
-/* Four chips fit one line at the narrowest panel width; the rest become a count
-   so the row never wraps into a ragged block. */
-const chips = stack.slice(0, 4);
+/* Three, not four: the rest become a count so the row never wraps into a ragged
+   block. Four fit only while the names were short — "AWS Step Functions" and
+   "Bedrock AgentCore" are each about as wide as two of the old chips. */
+const chips = stack.slice(0, 3);
 const extra = stack.length - chips.length;
 
 /* One accent per panel, cycling. The class re-points --color-accent for this
@@ -98,7 +100,7 @@ const logo = orgLogo(org);
       />
     </h3>
 
-    <p class="mt-2.5 text-[0.875rem] text-accent">{tagline}</p>
+    <p class="mt-3 text-[0.9375rem] leading-relaxed text-ink-2">{plain}</p>
 
     {
       shown.length > 0 && (

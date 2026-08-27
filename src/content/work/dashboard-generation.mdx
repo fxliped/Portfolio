@@ -1,6 +1,7 @@
 ---
 title: "Dashboards from a sentence, in 3 minutes"
 tagline: "Agent tooling that rebuilds a Tableau view from live SQL, on the mined estate"
+plain: "Building a dashboard used to take a specialist four days. Now a planner describes what they want and gets a working one in about three minutes."
 role: "Architect: agent tooling and the render path"
 org: "Amazon Web Services"
 period: "2026"
@@ -75,6 +76,12 @@ Three minutes changes the category of the artifact. A view stops being something
 revisit next week and becomes something produced during the conversation. Questions nobody would
 have opened a four-day ticket for start getting asked, which is where most of the value showed
 up.
+
+The bigger structural win is who is in the loop. A dashboard used to require a BI engineer for
+the whole build, which made every request compete for one scarce, expensive queue. Now the
+planner who has the question writes the prompt, and the BI engineer is needed for the cases that
+are genuinely hard rather than for the routine ninety percent. That is a better use of the BI
+engineer, not a smaller need for one.
 
 > Speed on its own would not have been enough. A number is only usable in a planning review if
 > someone can say where it came from, so every cell tracing to a real warehouse row matters more
@@ -190,6 +197,14 @@ a feature that had to be built specially. Mined structure is composable. Freshne
 usage, lineage, parameter domains, exact colors, all reachable by key, and "recreate this view"
 becomes one thing to ask of them. That is the argument for mining structure instead of
 screenshots, and it is the argument the first project was really making.
+
+## Where it goes next
+
+Today the tooling rebuilds views that already exist, which is the version that could be checked
+against a known-correct original. Generating a genuinely new dashboard is the same path pointed
+at a different query: the model already writes arbitrary SQL and maps result columns onto roles,
+so nothing about the machinery has to change. What has to be earned is trust, and the honest way
+to earn it was to be provably right about dashboards someone could verify first.
 
 ## What I'd do differently
 

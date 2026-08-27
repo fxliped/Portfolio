@@ -6,6 +6,13 @@ const work = defineCollection({
   schema: z.object({
     title: z.string(),
     tagline: z.string(),
+    /**
+     * One sentence, no jargon, for the index card. The tagline is the technical
+     * hook and it stays on the case-study page, but a card grid of four jargon
+     * strings is unreadable to a recruiter or a family member. Card gets `plain`,
+     * page gets `tagline`.
+     */
+    plain: z.string(),
     /** Your actual role on it — reviewers look for ownership language. */
     role: z.string(),
     /** Where the work happened. Shown on the panel so context isn't a click away. */
@@ -26,8 +33,20 @@ const work = defineCollection({
       .default([]),
 
     /**
-     * Figures, numbered in order on the page. Keys map to the DIAGRAMS table in
-     * components/Diagram.astro; images in `images` below continue the numbering.
+     * Figures. Keys map to the DIAGRAMS table in components/Diagram.astro; images
+     * in `images` below continue the numbering.
+     *
+     * ONLY THE FIRST ONE RENDERS FROM HERE. work/[...slug].astro puts figures[0]
+     * above the prose and also uses it as the card thumbnail on the index. Later
+     * figures go inline in the MDX body — `import Diagram` and place
+     * `<Diagram name="..." fig={2} caption="..." />` next to the paragraph they
+     * illustrate. Stacking every figure above the body left the prose as one
+     * unbroken column however long it got, which is how a case study starts
+     * reading as a wall of text.
+     *
+     * Don't explain that with a `{/* … *\/}` comment inside the MDX: Prettier
+     * parses the stars as markdown emphasis, rewrites them to underscores, and
+     * the build then dies on "Unterminated regular expression".
      */
     figures: z
       .array(
