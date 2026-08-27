@@ -1,6 +1,6 @@
 ---
 title: "Making 3,000 dashboards answerable by an AI agent"
-tagline: "Airflow ETL from Tableau workbooks to an AI-ready knowledge base"
+tagline: "Step Functions ETL from Tableau workbooks to an AI-ready knowledge base"
 role: "Owner: extraction, transformation, and publishing"
 org: "Amazon Web Services"
 period: "June 2026 — Present"
@@ -9,7 +9,8 @@ featured: true
 stack:
   [
     "Python",
-    "Airflow",
+    "AWS Step Functions",
+    "AWS Lambda",
     "Tableau REST API",
     "Amazon S3",
     "Amazon Bedrock",
@@ -95,7 +96,8 @@ authoritative becomes a scored, published artifact rather than tribal memory.
 
 ## What I built
 
-An Airflow-orchestrated funnel, per workbook, in parallel, nothing kept on disk:
+A Step Functions state machine fanning out one branch per workbook, in parallel, nothing kept
+on disk:
 
 1. **Extract.** Unwrap the archive, parse the XML, project it into an explicit typed
    contract: worksheets, calculated fields, parameters, bindings, layout. That contract is

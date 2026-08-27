@@ -137,7 +137,8 @@ export const experience: Role[] = [
     ],
     stack: [
       "Python",
-      "Airflow",
+      "Step Functions",
+      "Lambda",
       "Tableau",
       "Redshift",
       "Strands Agents",
