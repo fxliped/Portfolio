@@ -64,12 +64,13 @@ function cellClass(i: number): string {
       )
     }
 
+    {/* Only the first figure sits above the fold. Stacking all of them here left the
+        body as one unbroken column of text however long it got, which is exactly how
+        a case study starts reading as a wall. The rest are dealt into the prose below. */}
     {
       d.figures.length > 0 && (
-        <div class="mt-16 space-y-12">
-          {d.figures.map((f, i) => (
-            <Diagram name={f.diagram} caption={f.caption} fig={i + 1} />
-          ))}
+        <div class="mt-16">
+          <Diagram name={d.figures[0].diagram} caption={d.figures[0].caption} fig={1} />
         </div>
       )
     }

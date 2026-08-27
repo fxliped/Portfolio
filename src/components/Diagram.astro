@@ -1,6 +1,6 @@
 ---
 import Pipeline from "./diagrams/Pipeline.astro";
-import AgentGraph from "./diagrams/AgentGraph.astro";
+import RenderPath from "./diagrams/RenderPath.astro";
 import EventSourcing from "./diagrams/EventSourcing.astro";
 import Forecast from "./diagrams/Forecast.astro";
 import Benchmark from "./diagrams/Benchmark.astro";
@@ -21,7 +21,7 @@ const { name, caption, fig, bare = false, class: className = "" } = Astro.props;
 
 const DIAGRAMS = {
   pipeline: Pipeline,
-  "agent-graph": AgentGraph,
+  "render-path": RenderPath,
   "event-sourcing": EventSourcing,
   forecast: Forecast,
   benchmark: Benchmark,

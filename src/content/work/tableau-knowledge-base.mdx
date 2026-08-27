@@ -42,6 +42,49 @@ None of it was legible to software. A dashboard is a binary archive: a zip wrapp
 with layout, calculated fields, data-source bindings and parameters tangled together
 inside. A person can open one. A retrieval system can't.
 
+## Why an org pays for this
+
+The infrastructure supply chain buys things with long lead times. A rack arrives months after
+it is ordered. A data center shell takes years. Every one of those commitments is placed
+against a forecast, and being wrong costs money in both directions: over-build and capital
+sits in a building nobody is using, under-build and there is no capacity to sell, which is the
+more expensive mistake because the customer goes elsewhere and does not come back.
+
+So capacity planning is a bet on the quality of its own information. And that information
+lived in three thousand Tableau dashboards.
+
+That is not a filing problem. Three specific things follow from it.
+
+### The org's operating definitions were human-readable only
+
+Every planning review quotes a dashboard, and each dashboard encodes its own definition of
+what it measures: what counts as available capacity, which buffer is already applied, whether a
+figure is a point-in-time snapshot or a cumulative position. Those definitions _are_ the
+content. Locked inside a binary workbook, the only way to reconcile two teams quoting different
+numbers is to find the person who built each view and ask them.
+
+### Answering a question cost hours, so fewer questions got asked
+
+Working out which of three thousand dashboards is authoritative, opening it, applying the right
+filters and reading the right tab is most of a day for anyone who does not already know. The
+real cost is not those hours. It is the decisions that got made without the check, because the
+check was too expensive to run.
+
+### Institutional knowledge sat in individuals
+
+Knowing that of two identically named dashboards one is live and the other is a frozen copy is
+written down nowhere. It leaves when the person leaves.
+
+Structuring the estate attacks all three at once. Definitions become comparable instead of
+argued about. A question takes a sentence instead of an afternoon. And which dashboard is
+authoritative becomes a scored, published artifact rather than tribal memory.
+
+> The scale of what this protects is the reason to do it properly. A forecast I built the
+> previous summer got 4.4 points more accurate and released 21% more usable capacity across 33
+> availability zones, worth roughly $400K in racks nobody had to buy. That was one analysis,
+> by hand, over one internship. This is the infrastructure for making that class of decision
+> continuously and fleet-wide instead of one heroic analysis at a time.
+
 ## The problem
 
 - **Fidelity beats coverage.** A summary that drops a calculated-field formula is worse than

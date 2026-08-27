@@ -1,7 +1,7 @@
 ---
-title: "An agent that does the data science, not just the SQL"
+title: "An agent for data science, not just the SQL"
 tagline: "65% execution accuracy on BIRD, 8 points above GPT-4o"
-role: "Backend & Data engineer: ingestion, the data model, and the tool-calling layer"
+role: "Backend & Data Engineer: ingestion, the data model, and the tool-calling layer"
 org: "UCLA Trustworthy AI Lab"
 period: "Jan 2026 — May 2026"
 order: 3
@@ -21,10 +21,6 @@ stack:
 figures:
   - diagram: "benchmark"
     caption: "Execution accuracy on BIRD against GPT-4o on the same tasks and schemas. Execution accuracy is BIRD's own measure: the generated code has to run and return the right rows, not merely look correct."
-  - diagram: "ingest"
-    caption: "The ingestion path. A user brings a file, not a schema. The pipeline samples it, infers the column types, and registers a table the agent's tools can query, so nothing downstream depends on the user preparing their data first."
-  - diagram: "event-sourcing"
-    caption: "State as a fold over an append-only log: concurrent steps can't clobber each other, and a failure leaves a record rather than a corrupted document. That record is also the dataset I later mined to find where the agent was spending its context window."
 metrics:
   - value: "65%"
     label: "Execution accuracy on the BIRD benchmark"
@@ -40,6 +36,11 @@ links:
     href: "https://bird-bench.github.io/"
 images: []
 ---
+
+{/* Figure 1 is in the frontmatter, which also feeds the card thumbnail on the index.
+    Later figures are placed here instead, so each one lands next to the paragraph it
+    illustrates rather than in a stack above a long column of text. */}
+import Diagram from "../../components/Diagram.astro";
 
 ## Context
 
@@ -83,6 +84,13 @@ registers a typed table the tools can query. It has served **80 distinct user sc
 manual preprocessing**, which is the difference between a demo and something someone opens a
 second time.
 
+<Diagram
+  name="ingest"
+  fig={2}
+  caption="The ingestion path. A user brings a file, not a schema. The pipeline samples it, infers the column types, and registers a table the agent's tools can query, so nothing downstream depends on the user preparing their data first."
+  class="my-12"
+/>
+
 **An event-sourced data model in PostgreSQL** (Fig. 3), on Supabase, with larger artifacts in
 S3. Every step appends an immutable event: the conversation turn, the model's response, each
 tool call, and the failure if there was one. Current state is a fold over that log. That
@@ -94,6 +102,13 @@ and that turned out to be the more valuable half. Grouping failures by tool path
 small set of paths spending most of the context window before the agent ever reached an
 answer. That pointed at context management rather than prompt wording, and redesigning it
 **cut the failure rate from 18% to 5%**.
+
+<Diagram
+  name="event-sourcing"
+  fig={3}
+  caption="State as a fold over an append-only log: concurrent steps can't clobber each other, and a failure leaves a record rather than a corrupted document. That record is also the dataset I later mined to find where the agent was spending its context window."
+  class="my-12"
+/>
 
 **A serverless backend sized for concurrent inference.** Container-image Lambda behind API
 Gateway, provisioned with CDK. Container images because the analysis stack, pandas and

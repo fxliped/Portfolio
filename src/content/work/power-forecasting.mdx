@@ -1,26 +1,37 @@
 ---
-title: "Forecasting data center power: $400K in savings"
-tagline: "Pipeline & ensemble model on 500M+ daily telemetry events"
-role: "Business intelligence engineer: modeling and pipelines"
+title: "Forecasting data center power: $400K in avoided rack spend"
+tagline: "Glue and dbt over 500M+ daily telemetry events, forecast to 1.9% MAPE"
+role: "Business intelligence engineer: pipelines, forecasting, and the query layer"
 org: "Amazon Web Services"
 period: "Jun 2025 — Sep 2025"
 order: 4
 featured: true
 stack:
-  ["Python", "Redshift", "dbt", "SQL", "XGBoost", "scikit-learn", "Tableau"]
+  [
+    "Python",
+    "AWS Glue",
+    "Redshift",
+    "dbt",
+    "SQL",
+    "Airflow",
+    "XGBoost",
+    "scikit-learn",
+    "Amazon Bedrock",
+    "Tableau",
+  ]
 figures:
   - diagram: "forecast"
-    caption: "Cutting the error band to under a third of baseline exposed headroom the buffers had been hiding. It sat inside the noise before."
+    caption: "Glue loads the telemetry, dbt models it in Redshift, and the forecast runs on top. Cutting the error band to under a third of baseline exposed headroom the buffers had been hiding. Before, it sat inside the noise."
 metrics:
   - value: "1.9%"
-    label: "Forecast MAE, against a 6.3% baseline"
+    label: "Forecast MAPE, against a 6.3% baseline"
+  - value: "21%"
+    label: "Usable capacity released, same power envelope"
   - value: "$400K"
-    label: "Cost-saving initiative informed"
-  - value: "99.9999%"
-    label: "Uptime held as buffers came down"
+    label: "Rack spend avoided across 33 AZs"
   - value: "6h → 30min"
-    label: "Weekly reporting time"
-summary: "Planners at government data center sites were coordinating builds around power values made overly conservative by buffers stacked on buffers. I built the ensemble that forecast power from trend and peak events, cutting error to 1.9% and letting planned values be recalculated so more racks could be delivered, with 99.9999% uptime held."
+    label: "Weekly capacity reporting cycle"
+summary: "Planners for data center sites serving the government were building against power values padded by buffers stacked on buffers. I built the pipeline that made the telemetry plannable and the forecast that cut error to 1.9% MAPE, which released 21% more usable capacity inside the same power envelope and avoided roughly $400K of rack spend across 33 AZs."
 links: []
 images: []
 ---
@@ -29,15 +40,15 @@ images: []
 
 Data center power is a forecasting problem with money attached in both directions.
 Over-provision and you strand capital. Under-provision and you constrain the business, risk
-blacking out customers, and push thermal limits on the hardware (fires!).
+blacking out customers, and push thermal limits on the hardware.
 
-The existing forecast carried a **6.3% mean absolute error**. Because no team wanted to be the
-one that ran out of power, each layer added its own margin on top of the last, and the number
-planners actually built against was padded several times over. A site could look full while
-real draw sat well below the plan.
+The existing forecast carried a **6.3% mean absolute percentage error**. Because no team wanted
+to be the one that ran out of power, each layer added its own margin on top of the last, and
+the number planners actually built against was padded several times over. A site could look
+full while real draw sat well below the plan.
 
-The data underneath was heavy: 500M+ hardware telemetry events a day. Getting it into a shape
-anyone could plan against took six hours of manual assembly every week.
+The data underneath was heavy: 500M+ hardware telemetry events a day, and getting it into a
+shape anyone could plan against took six hours of manual assembly every week.
 
 ## The problem
 
@@ -52,29 +63,46 @@ Three gaps, and the modeling one wasn't the most valuable to close first.
 
 ## What I built
 
-**ELT pipelines in dbt and Redshift.** 500M+ daily events modeled into BI-ready structures.
-dbt mattered less for the transformations than for making them _reviewable_, so the definitions
-stopped living in one analyst's saved queries. Weekly reporting went from six hours to thirty
-minutes.
+**An ELT path with the transform in the warehouse.** AWS Glue jobs extract the telemetry and
+load it into Redshift; dbt models it there into BI-ready marts. At 500M+ events a day those
+models have to be incremental, so a run processes the new partition instead of rebuilding
+history, and the marts hold rolled-up grain rather than raw events. dbt mattered less for the
+transformations themselves than for making them _reviewable_: the definitions stopped living in
+one analyst's saved queries. The marts feed **five dashboards**, and the weekly capacity
+reporting cycle went from **six hours to thirty minutes** for a team of eight planners.
 
-**An XGBoost and Random Forest ensemble.** Utilization has several regimes at once: steady
-baseline draw, seasonal shape, and step changes from deployments. A single model compromised
-across all three, so the ensemble let each component carry what it was good at, with peak
-events fed in as their own signal rather than smoothed away. That is where most of the
-**6.3% → 1.9%** improvement came from.
+**An XGBoost forecast, blended with a Random Forest.** Utilization runs several regimes at
+once: steady baseline draw, seasonal shape, and step changes from deployments. A single model
+compromised across all three, so blending let each component carry what it was good at, with
+peak events fed in as their own signal rather than smoothed away. That is where most of the
+**6.3% → 1.9% MAPE** improvement came from.
 
 Applied per site, the tighter band exposed headroom the padding had been hiding. Planned power
-values were recalculated against the forecast instead of against the buffer, which freed
-capacity for **more racks in the same footprint** and informed a **$400K initiative across 12
-AZs**. Uptime stayed at **99.9999%**.
+values were recalculated against the forecast rather than against the buffer, which released
+**21% more usable capacity inside the same power envelope**. Demand that would otherwise have
+been met by buying more racks got absorbed by capacity the sites already had, roughly **$400K
+of avoided spend across 33 AZs in the government region**. None of that would have shipped on
+the error number alone: the recalculated values had to clear the availability target the sites
+are designed to before anyone would build against them.
 
-**One dashboard in place of seven.** My planning team was assembling the same picture out of
-seven or eight separate sources. Creating data models and pipelines to consolidate them meant
-the numbers quoted in a planning review came from one place, and the team could see related KPIs
-against each other instead of one tab at a time.
+**One capacity-planning layer in place of seven sources.** My planning team was assembling the
+same picture out of seven or eight separate systems. Consolidating them into a single modeled
+layer meant the numbers quoted in a planning review came from one place, and the team could see
+related KPIs against each other instead of one tab at a time.
 
-**Automated S3 Glacier demand tracking**, with anomaly detection that surfaced about fourteen
-a month, replacing an Excel spreadsheet somebody updated by hand.
+**A natural-language query interface on Bedrock**, over that layer. A planner asks in plain
+English; the interface translates the question into SQL against the Redshift capacity marts and
+returns the answer, with the visual side surfaced in Tableau. It cut data-gathering by **four
+hours per planning project, roughly 200 hours a year** across the team. The mart layer
+underneath is the reason it worked at all: text-to-SQL over seven inconsistent sources would
+have produced confident, wrong answers, which is worse than no interface.
+
+**Automated anomaly detection for S3 Glacier demand.** Statistical process control limits on
+the global demand series, run on an Airflow schedule, replacing a spreadsheet somebody updated
+by hand. It surfaces about **fourteen anomalies a month**, early enough to act on before they
+become capacity misses. Control limits rather than a learned model on purpose: the series is a
+stable process with occasional real shifts, and a planner will act on a threshold they can
+explain.
 
 ## The hard part
 

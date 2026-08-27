@@ -86,8 +86,8 @@ export const stats: Stat[] = [
     value: 400,
     prefix: "$",
     suffix: "K",
-    label: "Cost savings identified",
-    hint: "across 12 availability zones",
+    label: "Rack spend avoided",
+    hint: "across 33 availability zones",
   },
 ];
 
@@ -132,10 +132,17 @@ export const experience: Role[] = [
     location: "Seattle, WA",
     current: true,
     bullets: [
-      "The org's operational knowledge lived in 3,000+ Tableau dashboards that no software could read. I built the pipeline that turned them into something an AI agent can answer from on our internal supply chain automation platform serving 5,000+ users. 85% more of the org's data became reachable, and the accuracy gain traced to the data, not the prompt.",
-      "Then went the other direction: tooling on LangGraph and MCP that takes a sentence and gives back a dashboard. Four days of work, down to three minutes.",
+      "The org's operational knowledge lived in 3,000+ Tableau dashboards that no software could read. I built the pipeline that turned them into something an AI agent can answer from for our internal supply chain automation platform (serving 5,000+ users). 85% more of the org's data became reachable, and the accuracy gain traced to the data, not the prompt.",
+      "Then the other direction: tooling that rebuilds a dashboard view from live SQL and hands back a link, instead of the model hand-typing HTML and inventing the cell values. 10k output tokens down to a few hundred, four days of work down to three minutes.",
     ],
-    stack: ["Python", "Airflow", "Tableau", "Redshift", "LangGraph", "MCP"],
+    stack: [
+      "Python",
+      "Airflow",
+      "Tableau",
+      "Redshift",
+      "Strands Agents",
+      "Bedrock",
+    ],
   },
   {
     company: "UCLA Trustworthy AI Lab",
@@ -172,14 +179,17 @@ export const experience: Role[] = [
     location: "Arlington, VA",
     current: false,
     bullets: [
-      "Planners at government sites were coordinating builds around power numbers padded by buffers on top of buffers. An XGBoost and Random Forest ensemble, forecasting from historical draw and peak events, cut that error from a 6.3% baseline to 1.9%: tight enough to recalculate the planned values and fit more racks into the same footprint, with 99.9999% uptime held.",
-      "Built the ELT pipelines for 500M+ daily telemetry events through dbt and Redshift, then one planning dashboard in place of the seven sources my team was reading by hand, and automated S3 Glacier demand tracking off a manual spreadsheet. Weekly reporting went from six hours to thirty minutes.",
+      "Planners at government sites were coordinating builds around power numbers padded by buffers on top of buffers. An XGBoost forecast, blended with a Random Forest and fed peak events as their own signal, cut error from a 6.3% baseline to 1.9% MAPE: tight enough to recalculate the planned values and release 21% more usable capacity inside the same power envelope. This led to roughly $400K of rack spend avoided across 33 AZs.",
+      "Underneath it, the data work: Glue loading 500M+ daily telemetry events into Redshift, dbt modeling them into incremental marts, one capacity-planning layer in place of the seven sources my team was reading by hand, and a Bedrock text-to-SQL interface over it. Weekly reporting went from six hours to thirty minutes.",
     ],
     stack: [
       "Python",
       "XGBoost",
+      "AWS Glue",
       "dbt",
       "Redshift",
+      "Airflow",
+      "Bedrock",
       "Tableau",
       "scikit-learn",
       "SQL",
@@ -239,7 +249,7 @@ export const skills = [
     group: "Applied AI",
     items: [
       "Claude",
-      "LangGraph",
+      "Strands Agents",
       "MCP",
       "RAG",
       "Retrieval evaluation",

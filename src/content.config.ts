@@ -34,7 +34,7 @@ const work = defineCollection({
         z.object({
           diagram: z.enum([
             "pipeline",
-            "agent-graph",
+            "render-path",
             "event-sourcing",
             "forecast",
             "benchmark",

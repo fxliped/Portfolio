@@ -1,0 +1,84 @@
+---
+/**
+ * Who produces what when a view gets rebuilt: the model writes the query, code
+ * writes the page.
+ *
+ * The point of the drawing is the split, so the two lanes are labelled by author
+ * rather than by step. The "before" line at the bottom is the same task with the
+ * markup left to the model, which is what this replaced.
+ */
+---
+
+<svg class="dgm" viewBox="0 0 720 262" role="img" aria-labelledby="dgm-render-title">
+  <title id="dgm-render-title">
+    Rebuilding a dashboard view. The model produces only one SQL query plus a mapping of
+    which result column is the row label, the column header, the cell value and the status,
+    about 300 output tokens. Code then runs the query, pivots the result, renders the HTML
+    grid, uploads it and returns a link. Rendering is refused unless every cell accounts for
+    exactly one row. Previously the model hand-typed the page itself, which cost about 10,000
+    output tokens, truncated mid-table and invented cell values.
+  </title>
+
+  <text class="dgm-label" x="8" y="18">rebuild a view · who produces what</text>
+
+  <!-- Lane 1: the model's whole job -->
+  <text class="dgm-label" x="8" y="62">model</text>
+  <g>
+    <rect class="dgm-box" x="120" y="36" width="236" height="44" rx="3"></rect>
+    <text class="dgm-title" x="238" y="56" text-anchor="middle">SQL + column roles</text>
+    <text class="dgm-sub" x="238" y="70" text-anchor="middle">row · column · value · status</text>
+  </g>
+  <text class="dgm-sub" x="372" y="62" style="fill:var(--color-accent)">~300 output tokens</text>
+
+  <g class="dgm-line">
+    <path d="M238 80 V102"></path>
+    <path d="M234 96 l4 6 4 -6"></path>
+  </g>
+
+  <!-- Lane 2: everything code does -->
+  <text class="dgm-label" x="8" y="128">code</text>
+  <g>
+    <rect class="dgm-box" x="120" y="108" width="104" height="32" rx="3"></rect>
+    <text class="dgm-mono" x="172" y="128" text-anchor="middle">run query</text>
+  </g>
+  <g>
+    <rect class="dgm-box" x="240" y="108" width="80" height="32" rx="3"></rect>
+    <text class="dgm-mono" x="280" y="128" text-anchor="middle">pivot</text>
+  </g>
+  <g>
+    <rect class="dgm-box" x="336" y="108" width="120" height="32" rx="3"></rect>
+    <text class="dgm-mono" x="396" y="128" text-anchor="middle">render html</text>
+  </g>
+  <g>
+    <rect class="dgm-box" x="472" y="108" width="128" height="32" rx="3"></rect>
+    <text class="dgm-mono" x="536" y="128" text-anchor="middle">upload → link</text>
+  </g>
+  <g class="dgm-line">
+    <path d="M224 124 H238"></path>
+    <path d="M232 120 l6 4 -6 4"></path>
+    <path d="M320 124 H334"></path>
+    <path d="M328 120 l6 4 -6 4"></path>
+    <path d="M456 124 H470"></path>
+    <path d="M464 120 l6 4 -6 4"></path>
+  </g>
+
+  <text class="dgm-mono" x="120" y="158" style="fill:var(--color-ink-3)">
+    same sql preflight as a direct question
+  </text>
+
+  <!-- The invariant that makes a wrong-but-pretty grid impossible -->
+  <path class="dgm-line-accent" d="M120 172 H600"></path>
+  <text class="dgm-sub" x="120" y="190" style="fill:var(--color-accent)">
+    refused unless every cell accounts for exactly one row
+  </text>
+
+  <!-- What this replaced -->
+  <path class="dgm-line" d="M8 214 H712"></path>
+  <text class="dgm-mono" x="8" y="234" style="fill:var(--color-ink-3)">
+    before: the model hand-typed the page. ~10k output tokens, truncated mid-table, invented
+    cells
+  </text>
+  <text class="dgm-sub" x="8" y="252" style="fill:var(--color-accent)">
+    after: every cell traces to a real row, because no cell was ever typed
+  </text>
+</svg>

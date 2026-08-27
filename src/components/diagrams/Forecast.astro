@@ -4,9 +4,10 @@
 
 <svg class="dgm" viewBox="0 0 720 244" role="img" aria-labelledby="dgm-forecast-title">
   <title id="dgm-forecast-title">
-    Hardware telemetry flows through dbt into Redshift and feeds a forecast. The baseline's
-    error band of plus or minus 6.3 percent is roughly three times the width of the ensemble
-    model's 1.9 percent band around the same actual utilization curve.
+    AWS Glue loads hardware telemetry into Redshift, dbt models it, and the forecast runs on
+    top. The baseline's mean absolute percentage error band of plus or minus 6.3 percent is
+    roughly three times the width of the ensemble model's 1.9 percent band around the same
+    actual utilization curve.
   </title>
 
   <!-- Source flow -->
@@ -15,15 +16,18 @@
     <text class="dgm-title" x="72" y="70" text-anchor="middle">500M+ / day</text>
     <text class="dgm-sub" x="72" y="84" text-anchor="middle">hardware telemetry</text>
   </g>
+  {/* Glue does the extract and load, dbt does the transform in-warehouse. Stated
+      as two lines because "glue → redshift · dbt" overruns the 128px box. */}
   <g>
-    <rect class="dgm-box" x="8" y="110" width="128" height="32" rx="3"></rect>
-    <text class="dgm-mono" x="72" y="130" text-anchor="middle">dbt → Redshift</text>
+    <rect class="dgm-box" x="8" y="110" width="128" height="40" rx="3"></rect>
+    <text class="dgm-mono" x="72" y="126" text-anchor="middle">glue → redshift</text>
+    <text class="dgm-mono" x="72" y="141" text-anchor="middle">dbt marts</text>
   </g>
   <g class="dgm-line">
     <path d="M72 92 V106"></path>
     <path d="M68 100 l4 6 4 -6"></path>
-    <path d="M136 126 H190"></path>
-    <path d="M184 122 l6 4 -6 4"></path>
+    <path d="M136 130 H190"></path>
+    <path d="M184 126 l6 4 -6 4"></path>
   </g>
 
   <!-- Axes -->
@@ -59,7 +63,7 @@
       fill="var(--color-rule-2)"
       fill-opacity="0.28"
       stroke="none"></rect>
-    <text class="dgm-sub" x="226" y="214">baseline ±6.3% MAE</text>
+    <text class="dgm-sub" x="226" y="214">baseline ±6.3% MAPE</text>
 
     <rect
       x="376"
@@ -69,10 +73,10 @@
       fill="var(--color-accent)"
       fill-opacity="0.3"
       stroke="none"></rect>
-    <text class="dgm-sub" x="402" y="214">ensemble ±1.9% MAE</text>
+    <text class="dgm-sub" x="402" y="214">ensemble ±1.9% MAPE</text>
 
-    <text class="dgm-sub" x="556" y="214" style="fill:var(--color-accent)">
-      → $400K across 12 AZs
+    <text class="dgm-sub" x="560" y="214" style="fill:var(--color-accent)">
+      → $400K across 33 AZs
     </text>
   </g>
 </svg>
