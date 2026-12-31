@@ -1,8 +1,8 @@
 ---
 /**
- * The three Lab panel figures, in one file because they're one set: same grid,
+ * The Lab panel figures, in one file because they're one set: same grid,
  * same palette, same idiom, and they only make sense next to each other. Split
- * into three components they'd drift.
+ * into separate components they'd drift.
  *
  * 64×27 matches the panel media slot's aspect (~2.4:1) so the art pixels stay
  * square without the box needing a fixed height.
@@ -94,39 +94,6 @@ if (name === "agent-game") {
   }
 }
 
-if (name === "market-lstm") {
-  /* Finance: candlesticks for what happened, then a dashed forecast for the part
-     the model is guessing at, with a confidence band around it. */
-  fillRect(grid, 2, 22, 60, 1, "ink");
-  const candles: readonly [number, number, number, string][] = [
-    [4, 14, 5, "orange"],
-    [9, 11, 7, "gold"],
-    [14, 13, 4, "orange"],
-    [19, 8, 8, "gold"],
-    [24, 10, 5, "orange"],
-    [29, 6, 9, "gold"],
-    [34, 9, 5, "orange"],
-  ];
-  for (const [x, y, h, key] of candles) {
-    fillRect(grid, x + 1, y - 2, 1, h + 4, "rail"); // wick
-    fillRect(grid, x, y, 3, h, key);
-  }
-
-  /* The band first, so the forecast line sits on top of it. */
-  for (let i = 0; i < 20; i++) {
-    const x = 41 + i;
-    const mid = 8 - Math.round(i * 0.18);
-    const spread = 1 + Math.round(i * 0.22);
-    for (let y = mid - spread; y <= mid + spread; y++) setPx(grid, x, y, "band");
-  }
-  for (let i = 0; i < 20; i++) {
-    if (i % 3 === 2) continue;
-    setPx(grid, 41 + i, 8 - Math.round(i * 0.18), "violet");
-  }
-  /* Marks where measurement stops and prediction starts. */
-  for (let y = 3; y < 22; y += 3) fillRect(grid, 39, y, 1, 2, "rail");
-}
-
 const layers = paths(grid);
 ---
 
@@ -150,7 +117,6 @@ const layers = paths(grid);
     --lf-blue: #5a7fa8;
     --lf-orange: #c26a41;
     --lf-gold: #d99a56;
-    --lf-band: #e3d5df;
   }
 
   :global(html[data-theme="dark"]) .lab-figure {
@@ -158,7 +124,6 @@ const layers = paths(grid);
     --lf-blue: #6d8fb5;
     --lf-orange: #b5623a;
     --lf-gold: #c98d4d;
-    --lf-band: #2a2338;
   }
 
   .lab-figure svg {
@@ -176,9 +141,6 @@ const layers = paths(grid);
   }
   .lf-rail {
     fill: var(--color-rule-2);
-  }
-  .lf-band {
-    fill: var(--lf-band);
   }
   .lf-violet {
     fill: var(--lf-violet);

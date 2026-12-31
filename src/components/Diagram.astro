@@ -5,6 +5,8 @@ import EventSourcing from "./diagrams/EventSourcing.astro";
 import Forecast from "./diagrams/Forecast.astro";
 import Benchmark from "./diagrams/Benchmark.astro";
 import Ingest from "./diagrams/Ingest.astro";
+import Durango from "./diagrams/Durango.astro";
+import ContextLength from "./diagrams/ContextLength.astro";
 
 interface Props {
   /** Key from the case-study frontmatter. Unknown keys render nothing. */
@@ -26,6 +28,8 @@ const DIAGRAMS = {
   forecast: Forecast,
   benchmark: Benchmark,
   ingest: Ingest,
+  durango: Durango,
+  "context-length": ContextLength,
 } as const;
 
 const Chosen = DIAGRAMS[name as keyof typeof DIAGRAMS];

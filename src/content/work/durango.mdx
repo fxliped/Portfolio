@@ -1,0 +1,117 @@
+---
+kind: "project"
+title: "Durango Data Platform"
+tagline: "Direct-to-S3 uploads, Celery workers, and DuckDB to Parquet behind a FastAPI service"
+plain: "Crisis-response teams collect data in whatever format they have. Durango takes the file, works out its schema, flags what's missing, and gives the team a clean, typed dataset, with no data engineer required."
+role: "Sole engineer: backend, pipeline, infrastructure, and web app"
+org: "Open source · in active development"
+period: "Sep 2026 — Present"
+order: 1
+featured: true
+stack:
+  [
+    "Python",
+    "FastAPI",
+    "PostgreSQL",
+    "Redis",
+    "Celery",
+    "DuckDB",
+    "S3",
+    "Parquet",
+    "Keycloak",
+    "Docker",
+    "TypeScript",
+    "React",
+  ]
+metrics:
+  - value: "9"
+    label: "File types converted to Parquet"
+  - value: "250 MB"
+    label: "Per file, straight to S3"
+  - value: "200+"
+    label: "Automated tests, run in CI"
+  - value: "99%"
+    label: "Backend test coverage"
+summary: "Durango lets non-technical teams upload raw data and get back something they can trust. I designed and built all of it: the upload path, the job queue, the processing pipeline, the access model, and the web app."
+links:
+  - label: "Code"
+    href: "https://github.com/fxliped/durango-data-platform"
+cover:
+  src: "/projects/durango-dataset.webp"
+  alt: "Durango's dataset page for a relief supply file: 12,480 rows and 10 columns, with each column's inferred type and share of missing values."
+  width: 1920
+  height: 920
+  caption: "A CSV seconds after upload. Types are inferred, and missing values are counted per column. The data shown is made up."
+---
+
+import Diagram from "../../components/Diagram.astro";
+import Figure from "../../components/Figure.astro";
+
+## Context
+
+Humanitarian and crisis-response teams run on spreadsheets, exports, and photos of paper forms.
+The platforms that could help assume a data team is there to run them. Durango is built for the
+teams that don't have one.
+
+## The design
+
+**Postgres holds facts about the data. Object storage holds the data.** Everything else follows
+from that split.
+
+<Diagram
+  name="durango"
+  fig={2}
+  caption="The upload path. The API signs the upload and queues the work, but never carries the file."
+  class="my-12"
+/>
+
+1. The browser asks the API for a presigned URL and sends the file **straight to S3**. S3 enforces
+   the size limit, and a large upload never ties up an API process.
+2. The API checks what arrived: size, content type, and the file's leading bytes. A renamed
+   executable is rejected before any parser opens it.
+3. A **Celery worker** picks the job up from Redis. DuckDB converts the file to Parquet in one
+   streaming pass, then profiles the result: row count, column types, and nulls per column.
+4. Previews query the Parquet file in S3 directly, so user tables never bloat the metadata
+   database.
+
+Each file format is one entry in a registry: its suffix, its signature, and how DuckDB reads it.
+Excel, JSON, and gzipped files all go through the same pipeline as a plain CSV.
+
+<Figure
+  src="/projects/durango-uploads.webp"
+  alt="Durango's datasets page listing a CSV, a JSON, a Parquet, and a TSV file, all processed and ready."
+  width={1920}
+  height={613}
+  fig={3}
+  caption="Four formats through one pipeline. The data shown is made up."
+  class="my-12"
+/>
+
+## The hard part
+
+**Running each job once, without losing any.** A double click or a client retry can send the same
+"upload complete" call twice, and both calls can pass a status check before either one writes. So
+the claim is a single conditional update: set the status to processing only where it is still
+pending. Postgres lets one request through, and the other gets a conflict. I chose this over
+`SELECT ... FOR UPDATE` because that lock would have to be held across calls to S3.
+
+The worker has the opposite risk, which is losing a job. It acknowledges a job only after
+finishing it, so a crashed worker's job goes back to the queue. That means a job can be delivered
+twice, so every job checks the upload's status before it does anything.
+
+**Retrying only what can succeed.** A dropped connection is worth another attempt. A malformed CSV
+will fail the same way every time. Errors are sorted into those two groups. The first is retried
+with exponential backoff and jitter, and the second tells the user what went wrong right away.
+
+## Access and security
+
+Sign-in goes through Keycloak using OpenID Connect. The API only verifies tokens and never sees a
+password. Workspaces have owner, editor, and viewer roles, checked on the server. Asking for a
+dataset you can't see returns "not found", so the API never confirms that it exists.
+
+## Where it stands
+
+Uploads, processing, profiling, previews, sign-in, and workspaces work end to end. It runs locally
+with Docker Compose and isn't deployed yet. Next up are workspace invitations, filtering and
+aggregation over the Parquet files, and plain-language insights. Reading tables out of photos is
+built but off by default, and a person has to approve each result before it counts as data.
