@@ -42,7 +42,7 @@ src/
 │   ├── Figure.astro        # real images from public/, lazy + no layout shift
 │   └── diagrams/           # inline SVG, one per figure; keys live in Diagram.astro
 ├── pages/
-│   ├── index.astro          # hero → projects → work → experience → lab → toolkit → contact
+│   ├── index.astro          # hero → work → projects → experience → lab → toolkit → contact
 │   ├── work/[...slug].astro # case study, sticky meta rail
 │   ├── og.astro             # source for public/og.png; not linked from anywhere
 │   └── 404.astro

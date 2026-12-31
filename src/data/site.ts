@@ -11,7 +11,7 @@ export const site = {
   role: "Software Engineer · Data Infrastructure & Platforms",
   positioning: "I build the infrastructure that makes data usable",
   /** One quiet line under the intro — the facts people scan for first. */
-  subline: "UCLA, graduating March 2027 · Open to new grad roles",
+  subline: "Statistics & Data Science, UCLA '27",
   location: "SF Bay Area",
   email: "duenasfd@gmail.com",
   resumePath: "/resume.pdf",
@@ -37,7 +37,7 @@ export const site = {
     "Previously at AWS, building pipelines and backend systems for data center planning. Now building Durango, an open-source data platform.",
 
   intro: [
-    "I'm a software engineer focused on data infrastructure: ingestion pipelines, storage, caching, and the backend services around them. At AWS I cut query latency on an internal analytics platform from 58 seconds to 108 milliseconds, and built the pipelines that made 3,000+ dashboards readable by software. Now I'm building Durango, an open-source data platform.",
+    "I'm a software engineer who works on data infrastructure. At AWS I built the pipelines and caching behind an internal analytics platform, and right now I'm building Durango, an open-source data platform. Most of my work is the part underneath: getting messy data into a shape people and software can actually use, and getting it to them fast.",
   ],
 
   links: [
@@ -59,8 +59,9 @@ export interface Role {
   location: string;
   current: boolean;
   /**
-   * One line each, three at most. The full account of each project is its case
-   * study, and a paragraph here just repeats it.
+   * Three at most, written the way you'd tell someone: what was wrong, what I built,
+   * what changed. The résumé has the compressed version; its numbers are the source
+   * of truth for these.
    */
   bullets: string[];
   /** Kept for reference; the timeline stopped rendering these to cut noise. */
@@ -88,9 +89,9 @@ export const experience: Role[] = [
     location: "Seattle, WA",
     current: false,
     bullets: [
-      "Cut query latency 540x, from 58 s to 108 ms, for a platform with 5,000+ users by designing a DynamoDB read-through cache that removed Redshift connection-pool stalls.",
-      "Built the ETL pipelines that turned 3,000+ Tableau workbooks and 10+ supply-chain sources into one knowledge base, taking a planning agent's data coverage from 36% to 95%.",
-      "Raised that agent's accuracy from 54% to 88.1% on a 263-question benchmark, and built the system that generates a live dashboard in 3 minutes instead of 4 days.",
+      "Some questions on our analytics platform took 58 seconds to answer, stuck waiting on Redshift connections. Much of that data barely changes, so I designed a DynamoDB read-through cache to sit in front of it. The same queries now come back in 108 milliseconds, 540x faster, on a platform with 5,000+ users.",
+      "The org's operating knowledge lived in 3,000+ Tableau workbooks that only a person could read. I built the ETL pipelines that turned them, plus 10+ supply-chain sources, into a knowledge base an AI agent can answer from. The share of data it could reach went from 36% to 95%.",
+      "Then I worked on the agent itself. Planners can describe a dashboard and get a live one in 3 minutes, instead of waiting 4 days on a build cycle. I also built its specialized tools and an evaluation framework that shows what to fix next, which took accuracy from 54% to 88.1% on a 263-question benchmark.",
     ],
     stack: [
       "Python",
@@ -112,9 +113,9 @@ export const experience: Role[] = [
     location: "Los Angeles, CA",
     current: false,
     bullets: [
-      "Built an ingestion pipeline that infers schema and types from raw files up to 300 MB, across 80 schemas with no manual preprocessing.",
-      "Ran the agent backend on container-image Lambda with AWS CDK, scaling from zero to 100+ concurrent sessions with no idle compute cost.",
-      "Designed an event-sourced PostgreSQL model of every conversation and failure, then used it to cut the agent's failure rate from 18% to 5%.",
+      "Nobody wants to clean a file before asking it a question. I built the ingestion pipeline that works out the schema for you, from raw files up to 300 MB and across 80 different schemas. It sits between the interface and an AI agent that writes and runs the analysis, which reached 65% execution accuracy on the BIRD benchmark, 8 points above GPT-4o.",
+      "The agent used to fail 18% of the time. To find out why, I designed an event-sourced PostgreSQL model that records every conversation and failure, which showed where the agent was burning through its context. Redesigning that part brought failures down to 5%.",
+      "It all runs on a serverless backend I built with AWS CDK and container-image Lambda. It goes from zero to 100+ concurrent sessions, and costs nothing in compute when no one is using it.",
     ],
     stack: [
       "Python",
@@ -136,8 +137,9 @@ export const experience: Role[] = [
     location: "Arlington, VA",
     current: false,
     bullets: [
-      "Built the ELT pipeline loading 500M daily telemetry events into Redshift through incremental dbt marts, cutting capacity reporting from 6 hours to 30 minutes.",
-      "Forecast data center power to 1.9% MAPE against a 6.3% baseline, releasing 21% more capacity and avoiding $400K in rack spend.",
+      "Capacity reports took six hours to put together. I built the pipeline that loads 500M telemetry events a day into Redshift and models them incrementally in dbt, so the same reporting takes 30 minutes and feeds five executive dashboards.",
+      "Government cloud data centers were planning around power numbers padded with buffers on top of buffers. My XGBoost forecast cut the error from 6.3% to 1.9%, which was tight enough to unlock 21% more capacity and save $400K in racks nobody had to buy.",
+      "I also replaced a hand-checked spreadsheet with an Airflow service that watches global S3 Glacier demand. It catches about 14 anomalies a month, before they turn into capacity misses.",
     ],
     stack: [
       "Python",
@@ -161,8 +163,8 @@ export const experience: Role[] = [
     location: "San Jose, CA",
     current: false,
     bullets: [
-      "Unified 30+ years of siloed legal data into one PostgreSQL model, cutting report preparation from 2 hours to 15 minutes.",
-      "Replaced a 3-person manual reporting process with a Python ingestion service and REST API.",
+      "Acer's legal team had 30+ years of records scattered across separate systems. I brought them into one PostgreSQL model that feeds automated Tableau reports, so a report that took two hours to prepare takes 15 minutes.",
+      "I also built a Python ingestion service and REST API on top of it, which replaced a manual reporting process that took three people.",
     ],
     stack: ["Python", "PostgreSQL", "SQL", "Tableau"],
   },
