@@ -9,7 +9,6 @@ import Experience from "../components/Experience.astro";
 import Skills from "../components/Skills.astro";
 import Lab from "../components/Lab.astro";
 import Contact from "../components/Contact.astro";
-import PixelPipeline from "../components/pixel/PixelPipeline.astro";
 import PixelSunset from "../components/pixel/PixelSunset.astro";
 
 const entries = (await getCollection("work", ({ data }) => data.featured)).sort(
@@ -29,12 +28,6 @@ const work = entries.filter((e) => e.data.kind === "work");
       lede="From my internships at AWS and UCLA. Open each card for the full engineering account, including what broke and what I'd do differently."
       accent="accent-blue"
     />
-
-    {/* Under the heading rather than up by the hero: here it reads as the legend
-        for the panels below it instead of as decoration nobody asked for. */}
-    <div class="mb-14" data-reveal>
-      <PixelPipeline />
-    </div>
 
     <div class="grid gap-5 sm:grid-cols-2">
       {
