@@ -18,9 +18,10 @@ const places: {
 }[] = [];
 
 for (const job of experience) {
+  const year = job.period.slice(-4);
   const existing = places.find((p) => p.company === job.company);
   if (existing) {
-    existing.years.push(job.years);
+    existing.years.push(year);
     if (!existing.locations.includes(job.location)) existing.locations.push(job.location);
     if (!existing.logo && job.logo) {
       existing.logo = job.logo;
@@ -29,7 +30,7 @@ for (const job of experience) {
   } else {
     places.push({
       company: job.company,
-      years: [job.years],
+      years: [year],
       locations: [job.location],
       logo: job.logo,
       mono: job.logoMono !== false,

@@ -1,8 +1,7 @@
 # Portfolio
 
 Static portfolio site. Astro 5 + Tailwind 4, no UI framework. Ships ~15 kB of gzipped
-JS — all of it Astro's view-transition router; the theme toggle, scroll reveals and stat
-counters are hand-written vanilla JS.
+JS — all of it Astro's view-transition router; the theme toggle and scroll reveals are hand-written vanilla JS.
 
 Working notes on what still needs filling in live in `CONTENT.md`, which is gitignored — this
 repo is public and that file discusses draft copy, so it stays on the authoring machine.
@@ -32,21 +31,18 @@ PATH=/Users/duenasfl/.local/share/mise/installs/node/24.18.0/bin:$PATH npm run d
 ```
 src/
 ├── data/site.ts            # name, links, experience, skills, education, lab projects
-├── content/work/*.mdx      # one file per case study — the real content
+├── content/work/*.mdx      # one file per case study; `kind` puts it under Projects or Work
 ├── content.config.ts       # frontmatter schema; build fails loudly on drift
 ├── layouts/Base.astro      # head/meta/OG, pre-paint theme init, reveal + counter + toggle JS
 ├── components/
-│   ├── Hero.astro  Nav.astro  WorkCard.astro  Lab.astro
-│   ├── AsciiPortrait.astro # photo → characters on a canvas; hidden until the file exists
-│   ├── Experience.astro  Places.astro  Skills.astro  Contact.astro
+│   ├── Hero.astro  Nav.astro  ProjectFeature.astro  WorkCard.astro  Lab.astro
+│   ├── Experience.astro  Skills.astro  Contact.astro
 │   ├── SectionHeading.astro  Icon.astro  Footer.astro
-│   ├── StatTiles.astro     # UNUSED — the hero stat row, kept for easy restore
 │   ├── Diagram.astro       # key → diagram component; `bare` drops the frame for thumbnails
 │   ├── Figure.astro        # real images from public/, lazy + no layout shift
-│   └── diagrams/           # inline SVG: Pipeline, AgentGraph, EventSourcing, Forecast,
-│                           #             Benchmark, EvalMatrix
+│   └── diagrams/           # inline SVG, one per figure; keys live in Diagram.astro
 ├── pages/
-│   ├── index.astro          # hero → work → experience → lab → toolkit → contact
+│   ├── index.astro          # hero → work → projects → experience → lab → toolkit → contact
 │   ├── work/[...slug].astro # case study, sticky meta rail
 │   ├── og.astro             # source for public/og.png; not linked from anywhere
 │   └── 404.astro
@@ -89,21 +85,13 @@ picks explicitly, then persists to `localStorage`.
 `cubic-bezier(.22, 1, .36, 1)`, staggered 70–90ms via `--reveal-delay`. Hover moves an
 arrow, or tints a row — it never lifts a card. That's the entire vocabulary. There is no
 hero canvas, no parallax, no cursor effect: on a typographic layout those read as
-decoration competing with the words. Everything respects `prefers-reduced-motion`, and
-counters print their final value rather than animating.
+decoration competing with the words. Everything respects `prefers-reduced-motion`.
 
-**Motion, one exception.** `AsciiPortrait.astro` resamples a real photo into characters on a
-canvas, and hover widens the character ramp so the face resolves further. It's the only
-pointer-driven effect on the site, it's the portrait rather than an ornament, and it's skipped
-entirely under `prefers-reduced-motion`. The canvas re-renders on theme change; on a dark page
-dense characters have to mean *bright*, or the portrait draws as its own negative.
-
-**Visuals are diagrams, not screenshots.** Most of the work described here is internal and
-unpublishable, so the visual load is carried by six inline-SVG architecture diagrams in
-`components/diagrams/`. Inline rather than exported files for two reasons: they inherit the
-theme custom properties, so there's no second dark-mode asset to keep in sync, and they cost
-no extra request. Each carries a `<title>` for screen readers describing the system in prose.
-`Figure.astro` handles real images when there are some — see [CONTENT.md](./CONTENT.md).
+**Diagrams for internal work, screenshots for open work.** The internship projects are internal,
+so they're shown as inline-SVG diagrams from `components/diagrams/`. Inline SVG inherits the
+theme's custom properties, so there's no dark-mode copy to maintain, and each one carries a
+`<title>` for screen readers. Durango is open source, so it uses real screenshots of made-up
+data from `public/projects/`, set through `cover` in the frontmatter.
 
 **Accessibility.** Skip link, `:focus-visible` rings, `aria-hidden` on decorative layers,
 `aria-pressed` + a live `aria-label` on the theme toggle, real `<dl>`/`<ol>` semantics for
@@ -121,7 +109,7 @@ compiled fine and showed the same icon in both themes.
 
 **Tailwind resolves conflicting utilities by stylesheet order, not class order.** Don't
 write `pl-0 sm:pl-0` next to `sm:pl-6` and expect the last one to win. `cellClass()` in
-`StatTiles.astro` returns one complete string per case for exactly this reason.
+`work/[...slug].astro` returns one complete string per case for exactly this reason.
 
 ## Deploying — Cloudflare Pages
 

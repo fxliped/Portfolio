@@ -93,12 +93,10 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 
     <script>
       /**
-       * Scroll reveal + count-up + theme toggle.
+       * Scroll reveal + theme toggle.
        *
-       * Reveal and counters observe once and unobserve, so nothing re-animates
-       * on scroll-up. Both are inert under prefers-reduced-motion — the CSS
-       * already leaves revealed elements visible, and counters print their
-       * final value immediately.
+       * Reveal observes once and unobserves, so nothing re-animates on scroll-up. It is
+       * inert under prefers-reduced-motion, where everything is visible from the start.
        */
       function initTheme() {
         const root = document.documentElement;
@@ -147,40 +145,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
           );
           revealables.forEach((el) => io.observe(el));
         }
-
-        const counters = document.querySelectorAll<HTMLElement>("[data-count]");
-        const render = (el: HTMLElement, n: number) => {
-          el.textContent = n.toLocaleString("en-US");
-        };
-
-        if (reduced) {
-          counters.forEach((el) => render(el, Number(el.dataset.count ?? 0)));
-          return;
-        }
-
-        const countIO = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (!entry.isIntersecting) continue;
-              const el = entry.target as HTMLElement;
-              countIO.unobserve(el);
-
-              const target = Number(el.dataset.count ?? 0);
-              const duration = 1100;
-              const start = performance.now();
-
-              const tick = (now: number) => {
-                const p = Math.min((now - start) / duration, 1);
-                // easeOutQuart — matches the reveal's decelerating settle.
-                render(el, Math.round(target * (1 - Math.pow(1 - p, 4))));
-                if (p < 1) requestAnimationFrame(tick);
-              };
-              requestAnimationFrame(tick);
-            }
-          },
-          { threshold: 0.35 },
-        );
-        counters.forEach((el) => countIO.observe(el));
       }
 
       document.addEventListener("astro:page-load", () => {

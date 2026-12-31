@@ -4,6 +4,8 @@ import { glob } from "astro/loaders";
 const work = defineCollection({
   loader: glob({ pattern: "**/*.mdx", base: "./src/content/work" }),
   schema: z.object({
+    /** "project" goes in the Projects section, "work" in the internship grid. */
+    kind: z.enum(["work", "project"]).default("work"),
     title: z.string(),
     tagline: z.string(),
     /**
@@ -58,11 +60,24 @@ const work = defineCollection({
             "forecast",
             "benchmark",
             "ingest",
+            "durango",
+            "context-length",
           ]),
           caption: z.string(),
         }),
       )
       .default([]),
+
+    /** Lead screenshot: Fig. 1 on the case study and the visual on the home page. */
+    cover: z
+      .object({
+        src: z.string(),
+        alt: z.string(),
+        width: z.number(),
+        height: z.number(),
+        caption: z.string().optional(),
+      })
+      .optional(),
 
     /**
      * Real images dropped into public/. Paths are absolute from the site root

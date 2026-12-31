@@ -1,0 +1,84 @@
+---
+kind: "project"
+title: "Decoding typing from muscle signals"
+tagline: "Six neural network architectures compared on Meta's open emg2qwerty dataset"
+plain: "Wristbands that read muscle activity could replace a keyboard. I tested which neural networks decode typing best, and found that some models that look fine in validation stop working on a full session."
+role: "Sole author: models, experiments, and analysis"
+org: "Machine learning research · UCLA"
+period: "Dec 2026"
+order: 6
+featured: true
+stack:
+  [
+    "Python",
+    "PyTorch",
+    "PyTorch Lightning",
+    "Hydra",
+    "GCP",
+  ]
+figures:
+  - diagram: "context-length"
+    caption: "The same trained models, scored on longer and longer input. A streaming model trained on 4-second windows looks stable until it meets a real session. Training it on 16-second windows removes the failure."
+metrics:
+  - value: "22% → 17%"
+    label: "Character error rate against the baseline, two-seed mean"
+  - value: "8.0%"
+    label: "Best result, with longer training and a language model"
+  - value: "58% → 24%"
+    label: "Streaming model's full-session error, after the fix"
+  - value: "Half"
+    label: "The training data needed to beat the baseline"
+summary: "A controlled study of how much context a model needs to turn wrist muscle signals into text. A bidirectional LSTM beat the published baseline architecture, and testing on full sessions exposed a failure that short validation windows hide."
+links:
+  - label: "Paper"
+    href: "/papers/semg-typing-context.pdf"
+  - label: "Code"
+    href: "https://github.com/fxliped/meta-nn-keystroke-prediction"
+---
+
+## Context
+
+Surface electromyography (sEMG) reads the electrical activity of muscles through the skin. Meta's
+open [emg2qwerty](https://arxiv.org/abs/2410.20081) dataset pairs recordings from two wristbands
+with the keys a person actually typed. Its baseline decoder is a convolutional network that sees
+about one second of signal at a time.
+
+I wanted to know how much context a decoder really needs, and whether the answer holds up under
+the conditions it would run in. This was an individual course project at UCLA, built on the
+dataset's open-source code.
+
+## What I built
+
+Everything stayed fixed except the part of the network that handles time: same input processing,
+same training budget, and similar size, from 5.0 to 5.7 million parameters. I added recurrent,
+hybrid, and Transformer encoders to the codebase and compared them with the baseline.
+
+The experiments ran from a queue on preemptible cloud GPUs, so a machine could disappear mid-run
+and the work would resume. The paper's tables and figures were generated from the saved results.
+
+## What I found
+
+**More context helps, because the model generalizes better.** A bidirectional LSTM cut character
+error from 21.6% to 17.1%, averaged over two seeds. It fit the training data no better than the
+baseline did, and still did better on new data. Trained on half the data, it beat the baseline
+trained on all of it.
+
+**Short validation windows hide a serious failure.** A streaming GRU scored 31% error on 4-second
+windows. On a full 18-minute session it reached 58%, because it simply stopped producing
+characters. Training on 16-second windows brought that down to 24%.
+
+**Cheaper sensors are possible.** When the data rate has to drop sharply, sampling less often costs
+far less accuracy than removing electrodes.
+
+## The hard part
+
+**Trusting the numbers.** While checking results I found that the provided metric code passed its
+arguments in the wrong order, which swapped insertions and deletions. The total error was
+unaffected, but the breakdown was wrong, and the breakdown is what showed the streaming model had
+gone silent. I fixed it before drawing any conclusions.
+
+## Limits
+
+The results come from one user and one test session, and most of the smaller comparisons use a
+single seed. Differences of about a point shouldn't be over-read. The next step is to repeat this
+across more users.

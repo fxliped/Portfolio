@@ -4,7 +4,7 @@ tagline: "Step Functions ETL from Tableau workbooks to an AI-ready knowledge bas
 plain: "AWS's capacity teams keep their operating knowledge in 3,000 dashboards that only a person could read. I made them readable by software, so an AI assistant can answer questions from them."
 role: "Owner: extraction, transformation, and publishing"
 org: "Amazon Web Services"
-period: "June 2026 — Present"
+period: "Jun 2026 — Sep 2026"
 order: 1
 featured: true
 stack:
@@ -23,13 +23,13 @@ figures:
 metrics:
   - value: "3,000+"
     label: "Tableau workbooks in the pipeline"
-  - value: "85%"
-    label: "Increase in queryable data"
-  - value: "13%"
-    label: "Agent accuracy gain from the data model"
+  - value: "36% → 95%"
+    label: "Of the data the agent needs, now queryable"
+  - value: "54% → 88%"
+    label: "Agent accuracy, 263-question benchmark"
   - value: "5,000+"
     label: "People reached by self-serve analytics"
-summary: "Our AI platform Golden Atlas couldn't read the BI estate that held the org's operational knowledge. I built the ETL that turns 3,000+ Tableau workbooks into a knowledge base it can ground on."
+summary: "The org's AI planning assistant couldn't read the BI estate that held the org's operational knowledge. I built the ETL that turns 3,000+ Tableau workbooks into a knowledge base it can ground on."
 links: []
 images: []
 ---
@@ -112,8 +112,8 @@ on disk:
 Extract and transform are **strictly pure**, enforced by a check rather than a convention.
 Everything touching the world lives elsewhere.
 
-I also rebuilt the platform's data model and wrote its **retrieval-evaluation framework**,
-which is what attributed the 13% accuracy gain to the data rather than the prompt.
+I also built the agent's specialized function-calling tools and its **evaluation framework**, a
+263-question benchmark that scored every change. Accuracy on it went from **54% to 88.1%**.
 
 ## The hard part
 
@@ -134,8 +134,8 @@ unrecorded is where the expensive incidents hide.
 ## Outcome
 
 The agent answers questions about any dashboard, with a citation: what it measures, how a field is
-calculated, which tables feed it. Queryable data up 85%, accuracy up 13%,
-self-serve analytics reaching 5,000+ people. Refreshes are incremental and unattended.
+calculated, which tables feed it. Data coverage went from 36% to 95%, accuracy from 54% to
+88.1%, and self-serve analytics reached 5,000+ people. Refreshes are incremental and unattended.
 
 ## What I'd do differently
 

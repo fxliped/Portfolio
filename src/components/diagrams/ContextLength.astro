@@ -1,0 +1,106 @@
+---
+/**
+ * Test error against the length of input the decoder sees. Numbers are from Section 3.2 and
+ * Figure 2 of the paper (seed 1501, greedy decoding).
+ *
+ * viewBox is 480 wide, not 720, because the home page shows this at half width.
+ */
+const X = [44, 100, 156, 212, 268, 352];
+const LABELS = ["1 s", "2 s", "4 s", "8 s", "16 s", "18 min"];
+const y = (v: number) => 232 - v * 3.1;
+const SERIES = [
+  { key: "base", name: "Baseline (CNN)", v: [23.8, 22.4, 21.7, 21.4, 21.3, 22.0], labelY: 168 },
+  { key: "fix", name: "GRU, 16 s training", v: [41.4, 33.0, 29.1, 27.1, 25.8, 24.4], labelY: 153 },
+  { key: "best", name: "BiLSTM", v: [22.7, 19.3, 18.1, 17.3, 16.9, 16.2], labelY: 186 },
+  { key: "gru", name: "GRU, 4 s training", v: [39.2, 33.5, 31.4, 31.2, 33.7, 58.2], labelY: 55 },
+];
+---
+
+<svg class="dgm ctx" viewBox="0 0 480 278" role="img" aria-labelledby="dgm-ctx-title">
+  <title id="dgm-ctx-title">
+    Line chart of character error rate against test input length, from 1 second to a full 18 minute
+    session. A causal GRU trained on 4 second windows holds near 31 percent up to 8 seconds, then
+    reaches 58.2 percent on the full session. Trained on 16 second windows it falls to 24.4
+    percent. The bidirectional LSTM falls steadily to 16.2 percent, and the baseline stays near 22
+    percent.
+  </title>
+
+  <text class="dgm-label" x="8" y="16">character error rate by input length</text>
+  {
+    [0, 20, 40, 60].map((t) => (
+      <g>
+        <path class="dgm-line" d={`M36 ${y(t)} H360`} style={t ? "stroke-dasharray:2 4" : ""} />
+        <text class="dgm-sub" x="30" y={y(t) + 3} text-anchor="end">
+          {t}%
+        </text>
+      </g>
+    ))
+  }
+  {
+    LABELS.map((l, i) => (
+      <text class="dgm-sub" x={X[i]} y="250" text-anchor="middle">
+        {l}
+      </text>
+    ))
+  }
+  <text class="dgm-sub" x="198" y="270" text-anchor="middle">length of input at test time</text>
+
+  {
+    SERIES.map((s) => (
+      <g class={`ctx-${s.key}`}>
+        <polyline class="ctx-line" points={s.v.map((v, i) => `${X[i]},${y(v)}`).join(" ")} />
+        {s.v.map((v, i) => (
+          <g>
+            <circle class="ctx-dot" cx={X[i]} cy={y(v)} r="4" />
+            <circle cx={X[i]} cy={y(v)} r="11" fill="transparent">
+              <title>{`${s.name}, ${LABELS[i]}: ${v.toFixed(1)}%`}</title>
+            </circle>
+          </g>
+        ))}
+        <text class="dgm-sub ctx-name" x="366" y={s.labelY}>
+          {s.v[5].toFixed(1)}% {s.name}
+        </text>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .ctx {
+    --ctx-best: #2b5f96;
+    --ctx-gru: #a8500f;
+    max-width: 620px;
+    margin-inline: auto;
+  }
+  :global(html[data-theme="dark"]) .ctx {
+    --ctx-best: #5b93d6;
+    --ctx-gru: #cf7a35;
+  }
+  .ctx-line {
+    fill: none;
+    stroke: var(--c);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  .ctx-dot {
+    fill: var(--c);
+    stroke: var(--color-paper);
+    stroke-width: 1.5;
+  }
+  .ctx-name {
+    fill: var(--color-ink-2);
+  }
+  .ctx-base {
+    --c: var(--color-ink-3);
+  }
+  .ctx-best {
+    --c: var(--ctx-best);
+  }
+  .ctx-gru,
+  .ctx-fix {
+    --c: var(--ctx-gru);
+  }
+  .ctx-fix .ctx-line {
+    stroke-dasharray: 5 4;
+  }
+</style>

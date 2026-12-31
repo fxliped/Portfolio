@@ -1,6 +1,6 @@
 ---
 title: "Forecasting data center power: $400K in avoided rack spend"
-tagline: "Glue and dbt over 500M+ daily telemetry events, forecast to 1.9% MAPE"
+tagline: "Glue and dbt over 500M daily telemetry events, forecast to 1.9% MAPE"
 plain: "Data centers were reserving far more electrical power than they actually used. A better forecast freed 21% of that headroom, so AWS did not have to buy racks it already had room for."
 role: "Business intelligence engineer: pipelines, forecasting, and the query layer"
 org: "Amazon Web Services"
@@ -48,7 +48,7 @@ to be the one that ran out of power, each layer added its own margin on top of t
 the number planners actually built against was padded several times over. A site could look
 full while real draw sat well below the plan.
 
-The data underneath was heavy: 500M+ hardware telemetry events a day, and getting it into a
+The data underneath was heavy: 500M hardware telemetry events a day, and getting it into a
 shape anyone could plan against took six hours of manual assembly every week.
 
 ## The problem
@@ -65,7 +65,7 @@ Three gaps, and the modeling one wasn't the most valuable to close first.
 ## What I built
 
 **An ELT path with the transform in the warehouse.** AWS Glue jobs extract the telemetry and
-load it into Redshift; dbt models it there into BI-ready marts. At 500M+ events a day those
+load it into Redshift; dbt models it there into BI-ready marts. At 500M events a day those
 models have to be incremental, so a run processes the new partition instead of rebuilding
 history, and the marts hold rolled-up grain rather than raw events. dbt mattered less for the
 transformations themselves than for making them _reviewable_: the definitions stopped living in

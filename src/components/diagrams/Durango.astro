@@ -1,0 +1,48 @@
+---
+/** Durango's upload path: the file goes browser → S3; the API only handles metadata and jobs. */
+---
+
+<svg class="dgm" viewBox="0 0 720 240" role="img" aria-labelledby="dgm-durango-title">
+  <title id="dgm-durango-title">
+    The browser uploads a file straight to S3. It then tells the FastAPI service, which records
+    the upload in Postgres and queues a job in Redis. A Celery worker takes the job, reads the raw
+    file from S3 with DuckDB, writes Parquet back to S3, and saves the row count and column
+    profile in Postgres.
+  </title>
+
+  <text class="dgm-label" x="150" y="22">file bytes · never pass through the API</text>
+  <path class="dgm-line-accent" d="M63 100 V34 H580"></path>
+  <path class="dgm-line-accent" d="M574 30 l6 4 -6 4"></path>
+
+  {
+    [
+      { x: 8, y: 100, w: 110, t: "Browser", s: "React · TypeScript" },
+      { x: 158, y: 100, w: 116, t: "FastAPI", s: "auth · presign · claim" },
+      { x: 314, y: 100, w: 92, t: "Redis", s: "job queue" },
+      { x: 446, y: 100, w: 104, t: "Celery worker", s: "DuckDB" },
+      { x: 590, y: 20, w: 122, t: "S3 raw/", s: "original file" },
+      { x: 590, y: 100, w: 122, t: "S3 processed/", s: "Parquet · zstd" },
+      { x: 158, y: 186, w: 392, t: "Postgres", s: "users · workspaces · upload status · column profiles" },
+    ].map((b) => (
+      <g>
+        <rect class="dgm-box" x={b.x} y={b.y} width={b.w} height="44" rx="3" />
+        <text class="dgm-title" x={b.x + b.w / 2} y={b.y + 20} text-anchor="middle">
+          {b.t}
+        </text>
+        <text class="dgm-sub" x={b.x + b.w / 2} y={b.y + 34} text-anchor="middle">
+          {b.s}
+        </text>
+      </g>
+    ))
+  }
+
+  <g class="dgm-line">
+    <path d="M118 122 H152 M146 118 l6 4 -6 4"></path>
+    <path d="M274 122 H308 M302 118 l6 4 -6 4"></path>
+    <path d="M406 122 H440 M434 118 l6 4 -6 4"></path>
+    <path d="M550 122 H584 M578 118 l6 4 -6 4"></path>
+    <path d="M590 54 H498 V94 M494 88 l4 6 4 -6"></path>
+    <path d="M216 144 V180 M212 174 l4 6 4 -6"></path>
+    <path d="M498 144 V180 M494 174 l4 6 4 -6"></path>
+  </g>
+</svg>

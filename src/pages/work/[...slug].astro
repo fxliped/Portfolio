@@ -22,7 +22,8 @@ const all = (await getCollection("work")).sort((a, b) => a.data.order - b.data.o
 const idx = all.findIndex((e) => e.id === entry.id);
 const next = all[(idx + 1) % all.length];
 
-// Same divider/indent rule as the hero stats — see StatTiles.astro.
+// Dividers sit between cells, in two columns on phones and four from `sm` up. Each case
+// returns a complete string because Tailwind resolves conflicts by stylesheet order.
 function cellClass(i: number): string {
   if (i === 0) return "pl-0 sm:pl-0 border-l-0 sm:border-l-0";
   if (i % 2 === 0) return "pl-0 sm:pl-6 border-l-0 sm:border-l";
@@ -33,13 +34,13 @@ function cellClass(i: number): string {
 <Base title={`${d.title} · ${d.tagline}`} description={d.summary}>
   <article class="mx-auto max-w-5xl px-6 pt-36 sm:px-10 sm:pt-44">
     <a
-      href="/#work"
+      href={d.kind === "project" ? "/#projects" : "/#work"}
       class="group label inline-flex items-center gap-2 transition-colors duration-200 hover:!text-ink">
       <Icon
         name="arrow"
         class="h-3 w-3 rotate-180 transition-transform duration-300 ease-settle group-hover:-translate-x-1"
       />
-      All work
+      {d.kind === "project" ? "All projects" : "All work"}
     </a>
 
     <header class="mt-8 max-w-3xl">
@@ -67,8 +68,9 @@ function cellClass(i: number): string {
     {/* Only the first figure sits above the fold. Stacking all of them here left the
         body as one unbroken column of text however long it got, which is exactly how
         a case study starts reading as a wall. The rest are dealt into the prose below. */}
+    {d.cover && <Figure {...d.cover} fig={1} eager class="mt-16" />}
     {
-      d.figures.length > 0 && (
+      !d.cover && d.figures.length > 0 && (
         <div class="mt-16">
           <Diagram name={d.figures[0].diagram} caption={d.figures[0].caption} fig={1} />
         </div>
@@ -97,7 +99,7 @@ function cellClass(i: number): string {
             d.links.length > 0 && (
               <div>
                 <dt class="label">Links</dt>
-                <dd class="mt-2.5 space-y-2">
+                <dd class="mt-2.5 flex flex-col items-start gap-2">
                   {d.links.map((l) => (
                     <a
                       href={l.href}

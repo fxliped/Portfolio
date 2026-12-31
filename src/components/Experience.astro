@@ -1,8 +1,11 @@
 ---
 import { experience, education } from "../data/site";
+import Places from "./Places.astro";
 ---
 
-<ol>
+<Places />
+
+<ol class="mt-20">
   {
     experience.map((job, i) => (
       <li
